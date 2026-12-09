@@ -1,0 +1,115 @@
+{
+  "suite": "vendor-parking-bookings-in-app",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38289",
+      "name": "Verify non-vendor user cannot access vendor bookings",
+      "type": "app",
+      "section": "Vendor parking bookings (in app)",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "vendor",
+        "automated"
+      ],
+      "testCaseId": "C38289",
+      "preconditions": "Consumer (non-vendor) user logged in",
+      "manualSteps": [
+        {
+          "action": "Log in as regular consumer",
+          "expected": "Vendor menu/section not shown"
+        },
+        {
+          "action": "Open vendor deep link",
+          "expected": "Access denied or redirected to home"
+        }
+      ],
+      "expected": "Vendor features are restricted to vendor accounts.",
+      "automationNote": "testuser77 is a regular consumer: no Vendor entry anywhere on the Account page (checked down to Log out). The deep-link half needs the vendor URL.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "No vendor entry at the top",
+          "action": "expectScreen",
+          "match": "[Vv]endor",
+          "absent": true
+        },
+        {
+          "name": "Scroll down (slow)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            700
+          ],
+          "ms": 900
+        },
+        {
+          "name": "No vendor entry (middle)",
+          "action": "expectScreen",
+          "match": "[Vv]endor",
+          "absent": true
+        },
+        {
+          "name": "Scroll down again (slow)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            700
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll to the end (slow)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            700
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Log out at the end",
+          "action": "expectScreen",
+          "text": "Log out",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "No vendor entry (bottom)",
+          "action": "expectScreen",
+          "match": "[Vv]endor",
+          "absent": true
+        }
+      ]
+    }
+  ]
+}

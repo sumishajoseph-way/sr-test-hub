@@ -1,0 +1,1253 @@
+{
+  "suite": "event-parking",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37442",
+      "name": "Verify event tiers are listed with names and prices",
+      "type": "app",
+      "section": "Event parking",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "event",
+        "automated"
+      ],
+      "testCaseId": "C37442",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On event listing details view tiers",
+          "expected": "e.g. 'General', 'Premium/Reserved', 'Oversized' with individual prices"
+        }
+      ],
+      "expected": "All configured tiers are shown with correct prices.",
+      "automationNote": "MSG → an event → first lot: the detail page lists each parking type (tier) by name with its rate line (\"Hourly / Daily\") and a $ price, plus the parking window text.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking",
+          "exact": true,
+          "after": 1500
+        },
+        {
+          "name": "Events tab",
+          "action": "tap",
+          "idMatch": "parking_search_home_tab_event_button$"
+        },
+        {
+          "name": "Second popular venue",
+          "action": "tap",
+          "idMatch": "parking_popular_venue_1_card$"
+        },
+        {
+          "name": "Event list shown",
+          "action": "expectScreen",
+          "text": "Select an event for Parking",
+          "exact": true
+        },
+        {
+          "name": "Remember the event",
+          "action": "saveText",
+          "idMatch": "parking_event_venue_1_cell$",
+          "var": "eventCell",
+          "optional": true
+        },
+        {
+          "name": "Pick the second event",
+          "action": "tap",
+          "idMatch": "parking_event_venue_1_cell$"
+        },
+        {
+          "name": "Lots near the venue",
+          "action": "expectScreen",
+          "match": "Parking Lots Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 800
+        },
+        {
+          "name": "Remember the first lot",
+          "action": "saveText",
+          "idMatch": "parking_search_results_sheet_0_title_label$",
+          "var": "lot"
+        },
+        {
+          "name": "Book Now on the first lot",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Lot details for the event",
+          "action": "expectScreen",
+          "text": "{{lot}}",
+          "exact": true
+        },
+        {
+          "name": "Scroll to the parking types",
+          "action": "swipe",
+          "from": [
+            540,
+            1700
+          ],
+          "to": [
+            540,
+            900
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Parking type section",
+          "action": "expectScreen",
+          "text": "Parking type",
+          "exact": true
+        },
+        {
+          "name": "A tier rate line",
+          "action": "expectScreen",
+          "text": "Hourly / Daily",
+          "exact": true
+        },
+        {
+          "name": "A tier price",
+          "action": "expectScreen",
+          "match": "^\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "Parking window explained",
+          "action": "expectScreen",
+          "match": "^Parking opens .* before event",
+          "exact": false
+        }
+      ]
+    },
+    {
+      "id": "c37443",
+      "name": "Verify selecting a tier updates the price and Book CTA",
+      "type": "app",
+      "section": "Event parking",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "event",
+        "automated"
+      ],
+      "testCaseId": "C37443",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select 'General' tier",
+          "expected": "Price $30 shown"
+        },
+        {
+          "action": "Select 'Premium' tier",
+          "expected": "Price updates to $55; Book CTA shows new price"
+        }
+      ],
+      "expected": "Price reflects selected tier.",
+      "automationNote": "Picks the last tier on the lot page and checks the checkout Subtotal equals the Subtotal the lot page showed for that tier.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking",
+          "exact": true,
+          "after": 1500
+        },
+        {
+          "name": "Events tab",
+          "action": "tap",
+          "idMatch": "parking_search_home_tab_event_button$"
+        },
+        {
+          "name": "Second popular venue",
+          "action": "tap",
+          "idMatch": "parking_popular_venue_1_card$"
+        },
+        {
+          "name": "Event list shown",
+          "action": "expectScreen",
+          "text": "Select an event for Parking",
+          "exact": true
+        },
+        {
+          "name": "Remember the event",
+          "action": "saveText",
+          "idMatch": "parking_event_venue_1_cell$",
+          "var": "eventCell",
+          "optional": true
+        },
+        {
+          "name": "Pick the second event",
+          "action": "tap",
+          "idMatch": "parking_event_venue_1_cell$"
+        },
+        {
+          "name": "Lots near the venue",
+          "action": "expectScreen",
+          "match": "Parking Lots Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 800
+        },
+        {
+          "name": "Remember the first lot",
+          "action": "saveText",
+          "idMatch": "parking_search_results_sheet_0_title_label$",
+          "var": "lot"
+        },
+        {
+          "name": "Book Now on the first lot",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Lot details for the event",
+          "action": "expectScreen",
+          "text": "{{lot}}",
+          "exact": true
+        },
+        {
+          "name": "Scroll to the parking types",
+          "action": "swipe",
+          "from": [
+            540,
+            1700
+          ],
+          "to": [
+            540,
+            900
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Parking type section",
+          "action": "expectScreen",
+          "text": "Parking type",
+          "exact": true
+        },
+        {
+          "name": "Pick the last tier",
+          "action": "tap",
+          "text": "Hourly / Daily",
+          "exact": true,
+          "index": -1,
+          "scroll": 1
+        },
+        {
+          "name": "Let the price update",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Remember the tier subtotal",
+          "action": "saveAmount",
+          "near": "Subtotal",
+          "var": "tier"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "idMatch": "parking_detail_book_now_button$"
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Checkout names the event",
+          "action": "expectScreen",
+          "text": "Event  : ",
+          "exact": false
+        },
+        {
+          "name": "Checkout names the venue",
+          "action": "expectScreen",
+          "text": "Venue : ",
+          "exact": false
+        },
+        {
+          "name": "Checkout Subtotal = the tier subtotal on the lot page",
+          "action": "expectAmounts",
+          "to": "Subtotal",
+          "span": 10,
+          "equals": "{{tier}}"
+        }
+      ]
+    },
+    {
+      "id": "c37445",
+      "name": "Verify (Prod parity) event tier prices match www.way.com",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37445",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open listing X for event E in app",
+          "expected": "Note tier names and prices"
+        },
+        {
+          "action": "Open same on www.way.com",
+          "expected": "Compare"
+        }
+      ],
+      "expected": "Tier names and prices are identical.",
+      "automationNote": "Not automated: prod parity (www.way.com) with the same event and lot; the hub only runs against dev/newqa."
+    },
+    {
+      "id": "c37448",
+      "name": "Verify event results sort by price and distance to venue",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37448",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Sort by Price Low to High",
+          "expected": "Ascending prices"
+        },
+        {
+          "action": "Sort by Distance",
+          "expected": "Nearest to venue first"
+        }
+      ],
+      "expected": "Sorting works on event results.",
+      "automationNote": "Blocked on Android: event results have no Sort or Filter control (only the date button and Map/List). Check with product/design."
+    },
+    {
+      "id": "c37452",
+      "name": "Verify availability refreshes when another user books the last spot",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37452",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "With tier having 1 spot, open details on device A",
+          "expected": "Available"
+        },
+        {
+          "action": "Book last spot on device B",
+          "expected": "Success"
+        },
+        {
+          "action": "Refresh/pull-to-refresh on device A",
+          "expected": "Tier shows Sold Out"
+        }
+      ],
+      "expected": "Availability updates after inventory change.",
+      "automationNote": "Not automated: needs a second device/user to book the last spot at the same time."
+    },
+    {
+      "id": "c37453",
+      "name": "Verify booking blocked if tier sells out during checkout",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37453",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout for tier with 1 spot on device A",
+          "expected": "Checkout shows tier available"
+        },
+        {
+          "action": "Complete booking for same tier on device B",
+          "expected": "Success"
+        },
+        {
+          "action": "Tap Pay on device A",
+          "expected": "Message 'This tier is no longer available'; no charge"
+        }
+      ],
+      "expected": "Oversell is prevented.",
+      "automationNote": "Not automated: needs a tier to sell out during checkout (admin inventory change)."
+    },
+    {
+      "id": "c37455",
+      "name": "Verify inventory does not exceed listing capacity",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37455",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Check sum of tier inventories in app vs listing total capacity in admin",
+          "expected": "Sum = capacity"
+        },
+        {
+          "action": "Attempt to book beyond capacity",
+          "expected": "Blocked"
+        }
+      ],
+      "expected": "Event inventory never exceeds listing capacity.",
+      "automationNote": "Not automated: needs admin access to set and check listing capacity."
+    },
+    {
+      "id": "c37458",
+      "name": "Verify end-to-end event booking with saved card",
+      "type": "app",
+      "section": "Event parking",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "event",
+        "automated"
+      ],
+      "testCaseId": "C37458",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select event, listing and 'General' tier",
+          "expected": "Tap Book"
+        },
+        {
+          "action": "Checkout shows event, venue, date, tier, parking window, vehicle, payment and price breakdown",
+          "expected": "Values correct"
+        },
+        {
+          "action": "Tap Pay",
+          "expected": "Confirmation with booking ID and event pass"
+        },
+        {
+          "action": "Open My Bookings",
+          "expected": "Event booking listed under Upcoming"
+        }
+      ],
+      "expected": "Event booking created; confirmation email with pass received.",
+      "automationNote": "Event → lot → tier → checkout with the saved test card → Checkout. Pays with the test card; run only when asked.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking",
+          "exact": true,
+          "after": 1500
+        },
+        {
+          "name": "Events tab",
+          "action": "tap",
+          "idMatch": "parking_search_home_tab_event_button$"
+        },
+        {
+          "name": "Second popular venue",
+          "action": "tap",
+          "idMatch": "parking_popular_venue_1_card$"
+        },
+        {
+          "name": "Event list shown",
+          "action": "expectScreen",
+          "text": "Select an event for Parking",
+          "exact": true
+        },
+        {
+          "name": "Remember the event",
+          "action": "saveText",
+          "idMatch": "parking_event_venue_1_cell$",
+          "var": "eventCell",
+          "optional": true
+        },
+        {
+          "name": "Pick the second event",
+          "action": "tap",
+          "idMatch": "parking_event_venue_1_cell$"
+        },
+        {
+          "name": "Lots near the venue",
+          "action": "expectScreen",
+          "match": "Parking Lots Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 800
+        },
+        {
+          "name": "Remember the first lot",
+          "action": "saveText",
+          "idMatch": "parking_search_results_sheet_0_title_label$",
+          "var": "lot"
+        },
+        {
+          "name": "Book Now on the first lot",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Lot details for the event",
+          "action": "expectScreen",
+          "text": "{{lot}}",
+          "exact": true
+        },
+        {
+          "name": "Scroll to the parking types",
+          "action": "swipe",
+          "from": [
+            540,
+            1700
+          ],
+          "to": [
+            540,
+            900
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Parking type section",
+          "action": "expectScreen",
+          "text": "Parking type",
+          "exact": true
+        },
+        {
+          "name": "Pick the last tier",
+          "action": "tap",
+          "text": "Hourly / Daily",
+          "exact": true,
+          "index": -1,
+          "scroll": 1
+        },
+        {
+          "name": "Let the price update",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Remember the tier subtotal",
+          "action": "saveAmount",
+          "near": "Subtotal",
+          "var": "tier"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "idMatch": "parking_detail_book_now_button$"
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Checkout names the event",
+          "action": "expectScreen",
+          "text": "Event  : ",
+          "exact": false
+        },
+        {
+          "name": "Checkout names the venue",
+          "action": "expectScreen",
+          "text": "Venue : ",
+          "exact": false
+        },
+        {
+          "name": "Scroll to the totals",
+          "action": "swipe",
+          "from": [
+            540,
+            1600
+          ],
+          "to": [
+            540,
+            700
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Lines add up to Total Payable",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 2
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "Vehicle on the order",
+          "action": "expectScreen",
+          "text": "Vehicle Details",
+          "exact": true
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "idMatch": "checkout_v2_primary_button$",
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        },
+        {
+          "name": "Confirmation names the lot",
+          "action": "expectScreen",
+          "text": "{{lot}}",
+          "exact": false,
+          "timeoutMs": 20000
+        }
+      ],
+      "pays": true
+    },
+    {
+      "id": "c37459",
+      "name": "Verify guest login prompt at event checkout retains event and tier",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37459",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "As guest select tier and tap Book",
+          "expected": "Login prompt"
+        },
+        {
+          "action": "Log in",
+          "expected": "Checkout shows same event, listing and tier"
+        }
+      ],
+      "expected": "Selection is retained after login.",
+      "automationNote": "Not automated: needs the app signed out (guest); would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c37460",
+      "name": "Verify booking multiple quantity/passes if supported",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37460",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Increase quantity to 2 on checkout",
+          "expected": "Total doubles and inventory check passes"
+        },
+        {
+          "action": "Pay",
+          "expected": "Two passes generated/one booking with qty 2"
+        }
+      ],
+      "expected": "Quantity 2 doubles the total; after payment the order has quantity 2 (or two passes) and inventory drops by 2, same as prod.",
+      "automationNote": "Blocked on Android: the event lot page and checkout have no quantity/passes control (one pass per booking)."
+    },
+    {
+      "id": "c37462",
+      "name": "Verify event promo code application",
+      "type": "app",
+      "section": "Event parking",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "event",
+        "automated"
+      ],
+      "testCaseId": "C37462",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Enter valid event promo",
+          "expected": "Discount applied"
+        },
+        {
+          "action": "Enter promo not valid for events",
+          "expected": "Error 'Not applicable'"
+        }
+      ],
+      "expected": "Promo rules respected.",
+      "automationNote": "Event checkout: Way+ discount removed (it blocks promo codes), then the flat code {{env.TEST_PROMO_FLAT}} is applied from the payment sheet; total goes down by $5. The \"not valid for events\" half needs an event-excluded code (none in .env).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking",
+          "exact": true,
+          "after": 1500
+        },
+        {
+          "name": "Events tab",
+          "action": "tap",
+          "idMatch": "parking_search_home_tab_event_button$"
+        },
+        {
+          "name": "Second popular venue",
+          "action": "tap",
+          "idMatch": "parking_popular_venue_1_card$"
+        },
+        {
+          "name": "Event list shown",
+          "action": "expectScreen",
+          "text": "Select an event for Parking",
+          "exact": true
+        },
+        {
+          "name": "Remember the event",
+          "action": "saveText",
+          "idMatch": "parking_event_venue_1_cell$",
+          "var": "eventCell",
+          "optional": true
+        },
+        {
+          "name": "Pick the second event",
+          "action": "tap",
+          "idMatch": "parking_event_venue_1_cell$"
+        },
+        {
+          "name": "Lots near the venue",
+          "action": "expectScreen",
+          "match": "Parking Lots Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 800
+        },
+        {
+          "name": "Remember the first lot",
+          "action": "saveText",
+          "idMatch": "parking_search_results_sheet_0_title_label$",
+          "var": "lot"
+        },
+        {
+          "name": "Book Now on the first lot",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Lot details for the event",
+          "action": "expectScreen",
+          "text": "{{lot}}",
+          "exact": true
+        },
+        {
+          "name": "Scroll to the parking types",
+          "action": "swipe",
+          "from": [
+            540,
+            1700
+          ],
+          "to": [
+            540,
+            900
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Parking type section",
+          "action": "expectScreen",
+          "text": "Parking type",
+          "exact": true
+        },
+        {
+          "name": "Pick the last tier",
+          "action": "tap",
+          "text": "Hourly / Daily",
+          "exact": true,
+          "index": -1,
+          "scroll": 1
+        },
+        {
+          "name": "Let the price update",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Remember the tier subtotal",
+          "action": "saveAmount",
+          "near": "Subtotal",
+          "var": "tier"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "idMatch": "parking_detail_book_now_button$"
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Checkout names the event",
+          "action": "expectScreen",
+          "text": "Event  : ",
+          "exact": false
+        },
+        {
+          "name": "Checkout names the venue",
+          "action": "expectScreen",
+          "text": "Venue : ",
+          "exact": false
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Scroll to the totals",
+          "action": "swipe",
+          "from": [
+            540,
+            1600
+          ],
+          "to": [
+            540,
+            700
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_FLAT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_FLAT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_FLAT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Exactly -$5.00",
+          "action": "expectScreen",
+          "text": "-$5.00",
+          "exact": true
+        },
+        {
+          "name": "Lines add up, total went down",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 3,
+          "lessThan": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c37463",
+      "name": "Verify declined card on event checkout",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37463",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Choose declined test card and tap Pay",
+          "expected": "Error displayed; no booking; inventory not decremented"
+        }
+      ],
+      "expected": "Failed payment does not consume inventory.",
+      "automationNote": "Not automated: needs a declined test card saved on the account; Claude does not add cards."
+    },
+    {
+      "id": "c37465",
+      "name": "Verify (Prod parity) event checkout total matches www.way.com",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37465",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout for event E listing X tier T in app",
+          "expected": "Note breakdown"
+        },
+        {
+          "action": "Compare with www.way.com checkout",
+          "expected": "Identical subtotal, fees, taxes, total"
+        }
+      ],
+      "expected": "Totals match prod.",
+      "automationNote": "Not automated: prod parity of the checkout total (www.way.com)."
+    },
+    {
+      "id": "c37466",
+      "name": "Verify event pass details on confirmation and booking details",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37466",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open confirmation",
+          "expected": "Event name, venue, listing, tier, parking window, QR/barcode"
+        },
+        {
+          "action": "Open booking from My Bookings",
+          "expected": "Same details"
+        }
+      ],
+      "expected": "Pass data consistent across screens.",
+      "automationNote": "Partly covered by C37458 (confirmation names the lot). The My Bookings half is blocked: the Orders tab shows an \"Add your phone number\" sheet for testuser77."
+    },
+    {
+      "id": "c37467",
+      "name": "Verify cancelling an event booking per policy",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37467",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open upcoming event booking",
+          "expected": "Cancel"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Status Cancelled; refund per policy; inventory released"
+        }
+      ],
+      "expected": "Cancellation and refund match prod; inventory restored.",
+      "automationNote": "Not automated: needs a paid event booking to cancel (after C37458) and the Orders tab, which is blocked by the add-phone sheet."
+    },
+    {
+      "id": "c37468",
+      "name": "Verify double tap on Pay for event booking",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37468",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Tap Pay twice rapidly",
+          "expected": "Single booking and single charge"
+        }
+      ],
+      "expected": "No duplicate bookings.",
+      "automationNote": "Not automated: double-tapping Pay would place real (dev) orders; the hub has no double-tap step. Check manually with the dev team watching."
+    },
+    {
+      "id": "c37470",
+      "name": "Verify event booking reflects in-app event reminder/push",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37470",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Book event parking for tomorrow",
+          "expected": "Booking created"
+        },
+        {
+          "action": "Await configured reminder time (or trigger in staging)",
+          "expected": "Push notification with booking info received"
+        }
+      ],
+      "expected": "Reminder notification sent with correct details.",
+      "automationNote": "Not automated: needs a paid event booking and a wait for the reminder push."
+    },
+    {
+      "id": "c37471",
+      "name": "Gap Check: Confirm event price source of truth after admin price update (FT-2079-type override risk)",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37471",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Update tier price in admin",
+          "expected": "Check app details and checkout"
+        },
+        {
+          "action": "Confirm whether rewrite reads event-level or listing-level price with dev",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Updated event prices are reflected and not overridden.",
+      "automationNote": "Gap check: needs an admin price update; not a phone run."
+    },
+    {
+      "id": "c37473",
+      "name": "Gap Check: Confirm cancellation policy for events (no refund window before event start)",
+      "type": "manual",
+      "section": "Event parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37473",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Attempt cancellation 1 hr before event on rewrite and prod",
+          "expected": "Compare refund"
+        },
+        {
+          "action": "Confirm policy with product",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Event cancellation policy is defined and matches prod.",
+      "automationNote": "Gap check / product question on the event cancellation window; not a phone run."
+    }
+  ]
+}

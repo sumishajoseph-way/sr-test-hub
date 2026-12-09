@@ -1,0 +1,1243 @@
+{
+  "suite": "car-wash",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37590",
+      "name": "Verify car wash search results match prod for same location (Prod parity)",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37590",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "On prod app/www.way.com search car washes for a fixed address (e.g. 75201)",
+          "expected": "Note result count, first 10 names, order and prices"
+        },
+        {
+          "action": "On Service Rewrite build search the same address",
+          "expected": "Results load"
+        },
+        {
+          "action": "Compare count, names, order, starting prices and distances",
+          "expected": "All match prod"
+        }
+      ],
+      "expected": "Rewrite results are identical to production for the same address and time.",
+      "automationNote": "Not automated: needs the same search on www.way.com (prod) to compare counts, names and prices."
+    },
+    {
+      "id": "c37591",
+      "name": "Verify list/map toggle on car wash search results",
+      "type": "app",
+      "section": "Car wash",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "carwash",
+        "automated"
+      ],
+      "testCaseId": "C37591",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Search car washes in a populated area",
+          "expected": "List view shown"
+        },
+        {
+          "action": "Tap Map toggle",
+          "expected": "Map view with price pins for each wash shown"
+        },
+        {
+          "action": "Tap a pin",
+          "expected": "Mini card of that wash appears; tap card → Details screen opens"
+        }
+      ],
+      "expected": "List and map views show the same washes and pins navigate to details.",
+      "automationNote": "Dallas 75201: results open as a map with price pins plus the list sheet (\"200+ Car Washes Near You\"); a card shows name, distance, rating, Starts at and Get Wash. Tapping a single pin is not checked (pins overlap).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Car Wash",
+          "action": "tap",
+          "text": "Car Wash",
+          "exact": true
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "text": "Search for car wash locations",
+          "exact": true
+        },
+        {
+          "name": "Type 75201",
+          "action": "type",
+          "value": "75201",
+          "clear": true
+        },
+        {
+          "name": "Pick Dallas, TX",
+          "action": "tap",
+          "text": "Dallas, TX, USA",
+          "exact": true
+        },
+        {
+          "name": "Results shown",
+          "action": "expectScreen",
+          "match": "Car Washes Near You$"
+        },
+        {
+          "name": "Map shown",
+          "action": "expectScreen",
+          "desc": "Google Map"
+        },
+        {
+          "name": "Pins on the map",
+          "action": "expectScreen",
+          "desc": "Map Marker"
+        },
+        {
+          "name": "Card: distance",
+          "action": "expectScreen",
+          "match": "^[\\d.]+ mi away$"
+        },
+        {
+          "name": "Card: rating",
+          "action": "expectScreen",
+          "match": "^\\d(\\.\\d)?\\(\\d+\\)$"
+        },
+        {
+          "name": "Card: Starts at",
+          "action": "expectScreen",
+          "text": "Starts at",
+          "exact": true
+        },
+        {
+          "name": "Card: Get Wash",
+          "action": "expectScreen",
+          "text": "Get Wash",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c37605",
+      "name": "Verify selecting a wash package and proceeding to checkout",
+      "type": "app",
+      "section": "Car wash",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "carwash",
+        "automated"
+      ],
+      "testCaseId": "C37605",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Open details and select a package (e.g. 'Deluxe Wash')",
+          "expected": "Package highlighted and price shown in footer"
+        },
+        {
+          "action": "Tap Buy/Book",
+          "expected": "Checkout opens with selected package, price, taxes and fees"
+        },
+        {
+          "action": "Complete payment with saved card",
+          "expected": "Confirmation with code/QR displayed"
+        }
+      ],
+      "expected": "Purchase of single wash completes and confirmation is shown.",
+      "automationNote": "Dallas → first wash → a Single Wash → Buy Now → checkout with the saved card → Checkout (pays with the test card; run only when asked).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Car Wash",
+          "action": "tap",
+          "text": "Car Wash",
+          "exact": true
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "text": "Search for car wash locations",
+          "exact": true
+        },
+        {
+          "name": "Type 75201",
+          "action": "type",
+          "value": "75201",
+          "clear": true
+        },
+        {
+          "name": "Pick Dallas, TX",
+          "action": "tap",
+          "text": "Dallas, TX, USA",
+          "exact": true
+        },
+        {
+          "name": "Results shown",
+          "action": "expectScreen",
+          "match": "Car Washes Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 700
+        },
+        {
+          "name": "Get Wash on the first card",
+          "action": "tap",
+          "text": "Get Wash",
+          "exact": true
+        },
+        {
+          "name": "Wash details",
+          "action": "expectScreen",
+          "text": "Select your car wash type",
+          "exact": true
+        },
+        {
+          "name": "Pick a Single Wash price",
+          "action": "tap",
+          "match": "^\\$\\d+\\.\\d\\d$",
+          "minY": 1900,
+          "scroll": 1
+        },
+        {
+          "name": "Buy Now",
+          "action": "tap",
+          "text": "Buy Now",
+          "exact": true
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Lines add up to Total Payable",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 2
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (checkout call ok)",
+          "action": "expectCall",
+          "url": "checkout",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ],
+      "pays": true
+    },
+    {
+      "id": "c37606",
+      "name": "Verify guest is prompted to log in when purchasing a car wash",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37606",
+      "preconditions": "Guest user (not logged in); iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "As guest, open details and select a package",
+          "expected": "Package selected"
+        },
+        {
+          "action": "Tap Buy",
+          "expected": "Login/Sign-up prompt shown"
+        },
+        {
+          "action": "Log in",
+          "expected": "User returned to checkout with the same package retained"
+        }
+      ],
+      "expected": "Guest must authenticate and selection is preserved after login.",
+      "automationNote": "Not automated: needs the app signed out (guest); would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c37613",
+      "name": "Verify offer discount applied at checkout",
+      "type": "app",
+      "section": "Car wash",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "carwash",
+        "automated"
+      ],
+      "testCaseId": "C37613",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Select package with offer and proceed",
+          "expected": "Checkout opens"
+        },
+        {
+          "action": "Observe price breakup",
+          "expected": "Offer discount line shown and total reduced accordingly"
+        }
+      ],
+      "expected": "Offer discount is applied correctly in checkout total.",
+      "automationNote": "testuser77 is a Way+ member: car wash checkout shows a \"Way+ discount\" line and the lines add up to the lower Total Payable.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Car Wash",
+          "action": "tap",
+          "text": "Car Wash",
+          "exact": true
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "text": "Search for car wash locations",
+          "exact": true
+        },
+        {
+          "name": "Type 75201",
+          "action": "type",
+          "value": "75201",
+          "clear": true
+        },
+        {
+          "name": "Pick Dallas, TX",
+          "action": "tap",
+          "text": "Dallas, TX, USA",
+          "exact": true
+        },
+        {
+          "name": "Results shown",
+          "action": "expectScreen",
+          "match": "Car Washes Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 700
+        },
+        {
+          "name": "Get Wash on the first card",
+          "action": "tap",
+          "text": "Get Wash",
+          "exact": true
+        },
+        {
+          "name": "Wash details",
+          "action": "expectScreen",
+          "text": "Select your car wash type",
+          "exact": true
+        },
+        {
+          "name": "Pick a Single Wash price",
+          "action": "tap",
+          "match": "^\\$\\d+\\.\\d\\d$",
+          "minY": 1900,
+          "scroll": 1
+        },
+        {
+          "name": "Buy Now",
+          "action": "tap",
+          "text": "Buy Now",
+          "exact": true
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Discount line",
+          "action": "expectScreen",
+          "text": "Way+ discount",
+          "exact": true
+        },
+        {
+          "name": "Discount is negative",
+          "action": "expectScreen",
+          "match": "^-\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "Price - discount = Total Payable",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "id": "c37614",
+      "name": "Verify redemption details screen for a subscription wash",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37614",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Open My Subscriptions",
+          "expected": "select active subscription → Subscription detail opens"
+        },
+        {
+          "action": "Tap Redeem / View redemption",
+          "expected": "Redemption details show QR/code, location, remaining washes and validity"
+        }
+      ],
+      "expected": "Redemption details display correct code and remaining count.",
+      "automationNote": "Not automated: needs an active car wash subscription; testuser77 has none (Manage subscriptions → Car Wash: \"No active plan\")."
+    },
+    {
+      "id": "c37615",
+      "name": "Verify successful redeem decrements remaining washes",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37615",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Note remaining washes (e.g. Unlimited / 4 left)",
+          "expected": "Value recorded"
+        },
+        {
+          "action": "Tap Redeem at the wash and confirm",
+          "expected": "Success screen 'Redeemed' shown"
+        },
+        {
+          "action": "Return to subscription detail",
+          "expected": "Remaining count decremented (or usage history updated for unlimited)"
+        }
+      ],
+      "expected": "Redeem succeeds and counters/history update.",
+      "automationNote": "Not automated: needs an active subscription and a redeem at the wash."
+    },
+    {
+      "id": "c37616",
+      "name": "Verify redeem of a single purchased wash",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37616",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user purchased single wash",
+      "manualSteps": [
+        {
+          "action": "Open My Orders/Bookings",
+          "expected": "open car wash order → Redemption code shown"
+        },
+        {
+          "action": "Tap Redeem and confirm",
+          "expected": "Order status changes to Redeemed; code disabled"
+        }
+      ],
+      "expected": "Single wash is marked redeemed and cannot be reused.",
+      "automationNote": "Not automated yet: needs a purchased single wash (after C37605, a paying case) and the redeem step at the wash."
+    },
+    {
+      "id": "c37624",
+      "name": "Verify filter by membership/subscription available",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37624",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Open Filters",
+          "expected": "enable 'Membership available' → Apply"
+        },
+        {
+          "action": "Observe results",
+          "expected": "Only washes with subscription plans shown"
+        }
+      ],
+      "expected": "Membership filter limits results correctly.",
+      "automationNote": "Blocked on Android: car wash Filter has only Distance and Operating Hours, no membership/subscription filter. Check with product/design."
+    },
+    {
+      "id": "c37625",
+      "name": "Verify sort options (Distance, Price low-high, Rating)",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37625",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Open Sort",
+          "expected": "choose Price low to high → Results ordered ascending by starting price"
+        },
+        {
+          "action": "Choose Rating",
+          "expected": "Results ordered by rating descending"
+        },
+        {
+          "action": "Choose Distance",
+          "expected": "Results ordered nearest first"
+        }
+      ],
+      "expected": "Each sort option orders results correctly.",
+      "automationNote": "Blocked on Android: no Sort option on car wash results (Filter has Distance and Operating Hours only)."
+    },
+    {
+      "id": "c37626",
+      "name": "Verify price range filter",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37626",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Open Filters",
+          "expected": "set price range $10�$20 → Apply"
+        },
+        {
+          "action": "Observe results",
+          "expected": "All starting prices within $10�$20"
+        }
+      ],
+      "expected": "Only washes within price range are shown.",
+      "automationNote": "Blocked on Android: no price range in the car wash Filter (Distance and Operating Hours only)."
+    },
+    {
+      "id": "c37631",
+      "name": "Verify My Subscriptions lists active subscriptions",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37631",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Go to Account",
+          "expected": "My Subscriptions → List opens"
+        },
+        {
+          "action": "Observe each item",
+          "expected": "Plan name, wash location, price/month, status (Active), next billing date shown"
+        }
+      ],
+      "expected": "Active subscriptions are listed with correct details.",
+      "automationNote": "Not automated: needs an active car wash subscription (testuser77: \"No active plan\")."
+    },
+    {
+      "id": "c37632",
+      "name": "Verify subscriptions grouped/filtered by status",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37632",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has active, paused and cancelled subscriptions",
+      "manualSteps": [
+        {
+          "action": "Open My Subscriptions",
+          "expected": "Tabs/sections for Active and Past (or status chips) shown"
+        },
+        {
+          "action": "Switch to Past",
+          "expected": "Cancelled/expired subscriptions listed with end date"
+        }
+      ],
+      "expected": "Subscriptions appear under the correct status grouping.",
+      "automationNote": "Not automated: needs active and past car wash subscriptions."
+    },
+    {
+      "id": "c37635",
+      "name": "Verify subscriptions list matches prod for same user (Prod parity)",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37635",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Log in same account on prod and rewrite",
+          "expected": "Open My Subscriptions on both"
+        },
+        {
+          "action": "Compare count, plans, prices, status and next billing date",
+          "expected": "Identical"
+        }
+      ],
+      "expected": "List data matches prod.",
+      "automationNote": "Not automated: prod comparison with the same account."
+    },
+    {
+      "id": "c37637",
+      "name": "Verify subscription detail screen content",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37637",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Tap an active subscription",
+          "expected": "Detail opens"
+        },
+        {
+          "action": "Observe",
+          "expected": "Plan name, included services, price, billing cycle, start date, next renewal, payment card (last 4), vehicle/plate, usage history and actions (Redeem, Pause, Transfer, Change plan, Cancel)"
+        }
+      ],
+      "expected": "Detail screen shows complete subscription information and actions.",
+      "automationNote": "Not automated: needs an active car wash subscription."
+    },
+    {
+      "id": "c37638",
+      "name": "Verify usage history in subscription detail",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37638",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Redeem a wash, then open subscription detail",
+          "expected": "Usage history section visible"
+        },
+        {
+          "action": "Observe latest entry",
+          "expected": "Date/time and location of the redemption shown"
+        }
+      ],
+      "expected": "Usage history reflects recent redemptions.",
+      "automationNote": "Not automated: needs an active subscription with a redeemed wash."
+    },
+    {
+      "id": "c37639",
+      "name": "Verify changing payment card for subscription",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37639",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Tap Payment method in detail",
+          "expected": "Saved cards list opens"
+        },
+        {
+          "action": "Select different card and confirm",
+          "expected": "Card last 4 updated in detail; success toast"
+        }
+      ],
+      "expected": "Subscription billing card updates.",
+      "automationNote": "Not automated: needs an active subscription and a second card."
+    },
+    {
+      "id": "c37641",
+      "name": "Verify subscription detail values match prod (Prod parity)",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37641",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Open same subscription on prod and rewrite",
+          "expected": "Both details load"
+        },
+        {
+          "action": "Compare price, next billing date, card, vehicle, remaining washes",
+          "expected": "Identical"
+        }
+      ],
+      "expected": "Detail values match prod.",
+      "automationNote": "Not automated: prod comparison of a subscription."
+    },
+    {
+      "id": "c37642",
+      "name": "Verify turning auto-renewal OFF",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37642",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; auto-renew ON",
+      "manualSteps": [
+        {
+          "action": "Open subscription detail",
+          "expected": "Auto-renew toggle ON"
+        },
+        {
+          "action": "Toggle OFF",
+          "expected": "Confirmation dialog explaining plan ends on <date>"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Toggle OFF; detail shows 'Ends on <date>'"
+        }
+      ],
+      "expected": "Auto-renew disabled and end date shown.",
+      "automationNote": "Not automated: needs an active car wash subscription."
+    },
+    {
+      "id": "c37643",
+      "name": "Verify turning auto-renewal back ON",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37643",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; auto-renew OFF",
+      "manualSteps": [
+        {
+          "action": "Toggle Auto-renew ON",
+          "expected": "Confirmation shown"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Toggle ON; next renewal date shown"
+        }
+      ],
+      "expected": "Auto-renew re-enabled with next billing date.",
+      "automationNote": "Not automated: needs a car wash subscription with auto-renew off."
+    },
+    {
+      "id": "c37645",
+      "name": "Verify auto-renewal behaviour with expired card",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37645",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; billing card expired",
+      "manualSteps": [
+        {
+          "action": "Set subscription card to an expired card and trigger renewal (QA time travel/cron)",
+          "expected": "Renewal attempted"
+        },
+        {
+          "action": "Open subscription",
+          "expected": "'Payment failed � update card' banner; status per prod (Past due)"
+        }
+      ],
+      "expected": "Failed renewal is surfaced to user with update-card prompt.",
+      "automationNote": "Not automated: needs an expired card and the renewal job."
+    },
+    {
+      "id": "c37648",
+      "name": "Verify successful downgrade effective next cycle",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37648",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; on higher-tier plan",
+      "manualSteps": [
+        {
+          "action": "Select a lower-tier plan",
+          "expected": "Review screen shows new price and effective date (next billing date)"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Success; detail shows 'Changing to <plan> on <date>'"
+        },
+        {
+          "action": "Current benefits remain until effective date",
+          "expected": "Verified via redemption"
+        }
+      ],
+      "expected": "Downgrade scheduled for next cycle; current plan unchanged until then.",
+      "automationNote": "Not automated: needs an active subscription to downgrade."
+    },
+    {
+      "id": "c37651",
+      "name": "Verify cancelling a pending downgrade",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37651",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; pending downgrade exists",
+      "manualSteps": [
+        {
+          "action": "Tap 'Cancel plan change' on pending banner",
+          "expected": "Confirmation shown"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Banner removed; plan remains current tier at renewal"
+        }
+      ],
+      "expected": "Pending downgrade can be reverted.",
+      "automationNote": "Not automated: needs a pending downgrade."
+    },
+    {
+      "id": "c37652",
+      "name": "Verify downgrade price and effective date match prod (Prod parity)",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37652",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Open downgrade review on prod and rewrite for same plan",
+          "expected": "Both review screens shown"
+        },
+        {
+          "action": "Compare new price, prorations/credits and effective date",
+          "expected": "Identical"
+        }
+      ],
+      "expected": "Downgrade computation matches prod.",
+      "automationNote": "Not automated: prod comparison of a downgrade."
+    },
+    {
+      "id": "c37653",
+      "name": "Verify cancel reasons list is displayed",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37653",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Tap Cancel subscription",
+          "expected": "Cancel reasons screen opens"
+        },
+        {
+          "action": "Observe",
+          "expected": "Reasons (Too expensive, Moving, Not using enough, Bad service, Other) listed same as prod"
+        }
+      ],
+      "expected": "Cancel reasons match prod list and order.",
+      "automationNote": "Not automated: needs an active car wash subscription to cancel."
+    },
+    {
+      "id": "c37654",
+      "name": "Verify cancel with a selected reason",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37654",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Select 'Too expensive'",
+          "expected": "Continue enabled"
+        },
+        {
+          "action": "Tap Continue",
+          "expected": "Retention offer / final confirmation shown"
+        },
+        {
+          "action": "Confirm cancel",
+          "expected": "Status 'Cancelled � active until <date>'; confirmation email received"
+        }
+      ],
+      "expected": "Subscription cancelled with reason recorded.",
+      "automationNote": "Not automated: cancels an active subscription (needs one)."
+    },
+    {
+      "id": "c37657",
+      "name": "Verify accepting retention offer instead of cancelling",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37657",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Select reason and Continue",
+          "expected": "Retention offer (e.g. discount/pause) shown"
+        },
+        {
+          "action": "Tap Accept offer",
+          "expected": "Subscription remains Active with offer applied; no cancellation"
+        }
+      ],
+      "expected": "Retention offer keeps subscription active.",
+      "automationNote": "Not automated: needs an active subscription and a retention offer."
+    },
+    {
+      "id": "c37659",
+      "name": "Verify pausing a subscription for allowed duration",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37659",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "Tap Pause",
+          "expected": "Duration options (e.g. 1, 2, 3 months) shown"
+        },
+        {
+          "action": "Select 1 month and confirm",
+          "expected": "Status 'Paused until <date>'; billing skipped for that period"
+        }
+      ],
+      "expected": "Subscription paused with correct resume date.",
+      "automationNote": "Not automated: needs an active subscription to pause."
+    },
+    {
+      "id": "c37660",
+      "name": "Verify resuming a paused subscription early",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37660",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; subscription paused",
+      "manualSteps": [
+        {
+          "action": "Open paused subscription",
+          "expected": "Resume option visible"
+        },
+        {
+          "action": "Tap Resume and confirm",
+          "expected": "Status Active; next billing date recalculated"
+        }
+      ],
+      "expected": "Subscription resumes and billing date updates.",
+      "automationNote": "Not automated: needs a paused subscription."
+    },
+    {
+      "id": "c37662",
+      "name": "Verify pause near billing date",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37662",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription",
+      "manualSteps": [
+        {
+          "action": "On the renewal day (before charge) tap Pause and confirm",
+          "expected": "Pause applied"
+        },
+        {
+          "action": "Check billing",
+          "expected": "Renewal charge not taken; pause effective per prod"
+        }
+      ],
+      "expected": "No charge occurs when paused before renewal processing.",
+      "automationNote": "Not automated: needs a subscription on its renewal day."
+    },
+    {
+      "id": "c37663",
+      "name": "Verify transferring subscription to another vehicle",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37663",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has an active car wash subscription; user has 2 vehicles",
+      "manualSteps": [
+        {
+          "action": "Tap Transfer",
+          "expected": "Vehicles list shown with current vehicle marked"
+        },
+        {
+          "action": "Select second vehicle and confirm",
+          "expected": "Success; detail shows new plate"
+        }
+      ],
+      "expected": "Subscription linked to the new vehicle.",
+      "automationNote": "Not automated: needs an active subscription and a second vehicle."
+    },
+    {
+      "id": "c37670",
+      "name": "Verify duplicate receipt submission is flagged",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37670",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Upload the same receipt image again",
+          "expected": "Submit"
+        },
+        {
+          "action": "Observe",
+          "expected": "'Receipt already submitted' error or rejected status after review per prod"
+        }
+      ],
+      "expected": "Duplicate receipts do not earn double cashback.",
+      "automationNote": "Not automated: uploads a receipt image from the phone gallery; needs a test image on the phone."
+    },
+    {
+      "id": "c37672",
+      "name": "Verify approved receipt credits cashback to wallet",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37672",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); receipt approved by ops",
+      "manualSteps": [
+        {
+          "action": "Approve receipt in admin",
+          "expected": "Status updated"
+        },
+        {
+          "action": "Open Receipts history",
+          "expected": "Status 'Approved' with cashback amount"
+        },
+        {
+          "action": "Open Way Wallet",
+          "expected": "Cashback credit transaction visible"
+        }
+      ],
+      "expected": "Cashback is credited and visible in wallet.",
+      "automationNote": "Not automated: needs a receipt approved in admin."
+    },
+    {
+      "id": "c37674",
+      "name": "Gap Check: Which washes count as 'out-of-network' for cashback and what is the cashback cap/percentage on rewrite vs prod?",
+      "type": "manual",
+      "section": "Car wash",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37674",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Upload receipt from an in-network Way wash",
+          "expected": "Record outcome"
+        },
+        {
+          "action": "Upload receipt from out-of-network wash",
+          "expected": "Record cashback amount"
+        },
+        {
+          "action": "Compare with prod rules and confirm with product",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Eligibility and cashback rules confirmed.",
+      "automationNote": "Product question (in/out-of-network cashback rules), not a test run."
+    }
+  ]
+}

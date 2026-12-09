@@ -1,0 +1,3395 @@
+{
+  "suite": "cart-checkout-and-saved-cards",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37839",
+      "name": "Verify adding a new item replaces/updates the existing cart item without duplicating",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "automated"
+      ],
+      "testCaseId": "C37839",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item already in cart",
+      "manualSteps": [
+        {
+          "action": "Add listing A to cart and go back to search",
+          "expected": "Cart holds listing A"
+        },
+        {
+          "action": "Add listing B to cart",
+          "expected": "Checkout shows listing B"
+        },
+        {
+          "action": "Check cart contents",
+          "expected": "Only the latest item is in checkout (or both, per prod behaviour) � no duplicate of A"
+        }
+      ],
+      "expected": "Cart behaviour (replace vs append) matches the production app; no duplicate lines are created.",
+      "automationNote": "Listing A = first LAX airport card → checkout. Then a new Times Square hourly search, listing B → checkout holds only B: its lines add up to B's card total and A's name is gone (the app keeps one item per checkout, singleItemCheckout).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember listing A total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "a"
+        },
+        {
+          "name": "Book Now on listing A",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout quote loaded",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET"
+        },
+        {
+          "name": "Checkout lines add up to Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{a}}",
+          "to": "Total Payable"
+        },
+        {
+          "name": "Remember listing A name",
+          "action": "saveText",
+          "match": "^[A-Z0-9].*[A-Za-z]{3,}.{6,}$",
+          "minY": 500,
+          "maxY": 720,
+          "var": "lotA"
+        },
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Remember listing B total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "b"
+        },
+        {
+          "name": "Book Now on listing B",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout quote loaded",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET"
+        },
+        {
+          "name": "Checkout lines add up to Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{b}}",
+          "to": "Total Payable"
+        },
+        {
+          "name": "Listing A is not in checkout",
+          "action": "expectScreen",
+          "text": "{{lotA}}",
+          "exact": true,
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "c37843",
+      "name": "Verify guest cart is retained after logging in from checkout",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37843",
+      "preconditions": "Guest user (not logged in), iOS & Android app on newqa build; Guest has an item in cart",
+      "manualSteps": [
+        {
+          "action": "As guest, add an item to cart",
+          "expected": "Checkout opens"
+        },
+        {
+          "action": "Tap Log in on checkout and log in with valid credentials",
+          "expected": "Login succeeds"
+        },
+        {
+          "action": "Return to checkout",
+          "expected": "Same item, dates and price remain in cart; user details prefilled"
+        }
+      ],
+      "expected": "Cart is preserved across guest-to-login transition with the same item and price.",
+      "automationNote": "Needs the app signed out (guest); would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c37844",
+      "name": "Verify checkout quote shows price breakdown (base, taxes, fees, total)",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "automated"
+      ],
+      "testCaseId": "C37844",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Airport item in cart",
+      "manualSteps": [
+        {
+          "action": "Open Checkout",
+          "expected": "Price summary section loads"
+        },
+        {
+          "action": "Expand price details",
+          "expected": "Base rate, number of days, taxes, service/convenience fee and total are shown"
+        },
+        {
+          "action": "Sum the components",
+          "expected": "Sum equals displayed total"
+        }
+      ],
+      "expected": "Quote breakdown is complete and components add up to the displayed total.",
+      "automationNote": "Airport (LAX) checkout: rate line \"$X X N Day(s)\", Taxes and Fees and Total Payable are shown without expanding, and the lines add up to the total. Taxes and fees are one line in the app.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout quote loaded",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET"
+        },
+        {
+          "name": "Base rate × days",
+          "action": "expectScreen",
+          "match": "^\\$[\\d,]+(\\.\\d\\d)? X \\d+ Days?$"
+        },
+        {
+          "name": "Taxes and Fees line",
+          "action": "expectScreen",
+          "text": "Taxes and Fees"
+        },
+        {
+          "name": "Total Payable line",
+          "action": "expectScreen",
+          "text": "Total Payable"
+        },
+        {
+          "name": "Checkout lines add up to Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "to": "Total Payable"
+        },
+        {
+          "name": "Bottom bar Payable = Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "total"
+        },
+        {
+          "name": "Payable matches",
+          "action": "expectAmounts",
+          "minY": 2030,
+          "maxY": 2112,
+          "equals": "{{total}}"
+        }
+      ]
+    },
+    {
+      "id": "c37845",
+      "name": "Prod parity: Verify checkout total matches www.way.com / prod app for the same listing and dates",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37845",
+      "preconditions": "Logged-in user; same listing and dates on prod app/www.way.com and newqa build",
+      "manualSteps": [
+        {
+          "action": "On prod (www.way.com), add listing X for fixed dates to cart, note base, taxes, fees, total",
+          "expected": "Values noted"
+        },
+        {
+          "action": "On newqa app, add the same listing X with identical dates",
+          "expected": "Checkout loads"
+        },
+        {
+          "action": "Compare each line",
+          "expected": "Base, taxes, fees and total match prod (allowing for env pricing config differences)"
+        }
+      ],
+      "expected": "Every quote line matches production for the same inputs; any mismatch is logged as a defect.",
+      "automationNote": "Needs the same listing and dates on www.way.com (prod) to compare."
+    },
+    {
+      "id": "c37846",
+      "name": "Verify Monthly checkout quote shows first-month charge and recurring amount",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37846",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Monthly item in cart",
+      "manualSteps": [
+        {
+          "action": "Open checkout for a monthly listing",
+          "expected": "Quote loads"
+        },
+        {
+          "action": "Check price lines",
+          "expected": "First month (prorated if applicable), recurring monthly amount and any one-time fees (e.g., access card) are shown"
+        }
+      ],
+      "expected": "Monthly quote clearly shows due-today amount and recurring amount.",
+      "automationNote": "To do next: monthly flow not mapped yet (Monthly tab → checkout lines)."
+    },
+    {
+      "id": "c37847",
+      "name": "Verify changing dates/times on checkout re-quotes the price",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "automated"
+      ],
+      "testCaseId": "C37847",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Hourly item in cart",
+      "manualSteps": [
+        {
+          "action": "On checkout tap Edit dates/times",
+          "expected": "Date/time picker opens"
+        },
+        {
+          "action": "Extend duration by 2 hours and save",
+          "expected": "Quote reloads with spinner"
+        },
+        {
+          "action": "Check total",
+          "expected": "Total increases according to listing rate"
+        }
+      ],
+      "expected": "Quote refreshes after date change and the total reflects the new duration.",
+      "automationNote": "Hourly (Times Square) checkout: check-out moved 2 hours later with the time wheel → the app re-quotes (POST cart, GET checkout), shows the new time, and the lines add up. Some garages charge the same for 3 and 5 hours, so a higher total is not required.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout quote loaded",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET"
+        },
+        {
+          "name": "Edit hint shown",
+          "action": "expectScreen",
+          "text": "You can edit or extend your booking",
+          "optional": true
+        },
+        {
+          "name": "Remember the check-out time",
+          "action": "saveText",
+          "match": "\\d\\d:\\d\\d [AP]M$",
+          "minY": 900,
+          "maxY": 1200,
+          "index": 1,
+          "var": "outBefore"
+        },
+        {
+          "name": "Tap the check-out time",
+          "action": "tap",
+          "match": "\\d\\d:\\d\\d [AP]M$",
+          "minY": 900,
+          "maxY": 1200,
+          "index": 1
+        },
+        {
+          "name": "Time picker open",
+          "action": "expectScreen",
+          "text": "Confirm"
+        },
+        {
+          "name": "Hour +1",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Hour +2",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Confirm",
+          "action": "tap",
+          "text": "Confirm"
+        },
+        {
+          "name": "Cart updated",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart$",
+          "method": "POST",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Re-quoted",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "New check-out time shown",
+          "action": "expectScreen",
+          "text": "{{outBefore}}",
+          "exact": true,
+          "absent": true
+        },
+        {
+          "name": "Checkout lines add up to Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37848",
+      "name": "Verify Pay Now vs Pay at Lot amounts are shown correctly in the quote",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37848",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Listing with Pay at Lot / partial prepay option",
+      "manualSteps": [
+        {
+          "action": "Open checkout for a pay-at-lot/partial listing",
+          "expected": "Quote loads"
+        },
+        {
+          "action": "Check Due Now and Due at Lot lines",
+          "expected": "Due now (fees/deposit) and balance due at lot are shown and sum to total"
+        }
+      ],
+      "expected": "Due Now and Due at Lot split is correct and consistent with prod.",
+      "automationNote": "Needs a listing with Pay at Lot / partial prepay on newdev."
+    },
+    {
+      "id": "c37849",
+      "name": "Verify optional add-ons/surcharges update the quote",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37849",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Airport listing with vehicle/oversize surcharge option",
+      "manualSteps": [
+        {
+          "action": "Select an add-on (e.g., oversize vehicle / car wash add-on) on checkout",
+          "expected": "Quote reloads"
+        },
+        {
+          "action": "Check price summary",
+          "expected": "Add-on line appears and total increases by the add-on price"
+        },
+        {
+          "action": "Deselect add-on",
+          "expected": "Line removed and total reverts"
+        }
+      ],
+      "expected": "Add-ons are added/removed from the quote with correct totals.",
+      "automationNote": "No add-on (oversize/car wash) seen on Android checkout for LAX or Times Square lots; needs a listing that has one."
+    },
+    {
+      "id": "c37850",
+      "name": "Verify price change between cart and checkout is surfaced to the user",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37850",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item in cart; price changed by vendor in admin after item was added",
+      "manualSteps": [
+        {
+          "action": "Add item to cart",
+          "expected": "Checkout shows price P1"
+        },
+        {
+          "action": "Change listing rate in admin/vendor panel",
+          "expected": "Rate updated"
+        },
+        {
+          "action": "Pull to refresh or proceed to Place Order",
+          "expected": "App shows updated price P2 / price-changed alert before charging"
+        }
+      ],
+      "expected": "User is never charged a stale price; updated quote is shown before payment.",
+      "automationNote": "Needs a rate change in the admin/vendor panel during the run."
+    },
+    {
+      "id": "c37854",
+      "name": "Verify valid promo code applies and discount is reflected in the total",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37854",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item in cart; valid active promo code (e.g., QA10 � 10% off)",
+      "manualSteps": [
+        {
+          "action": "Tap Apply Promo/Coupon on checkout",
+          "expected": "Promo input opens"
+        },
+        {
+          "action": "Enter QA10 and tap Apply",
+          "expected": "Success message shown"
+        },
+        {
+          "action": "Check price summary",
+          "expected": "Promo discount line shows -10% of eligible amount; total reduced"
+        }
+      ],
+      "expected": "Valid promo applies and total is reduced by the correct discount.",
+      "automationNote": "Hourly (Times Square) checkout with promo CART5: server accepts it, checkout shows the “CART5” applied line, lines add up and Total Payable goes down. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37855",
+      "name": "Verify removing an applied promo code restores the original total",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37855",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Promo applied",
+      "manualSteps": [
+        {
+          "action": "Tap Remove/X on applied promo",
+          "expected": "Promo removed"
+        },
+        {
+          "action": "Check price summary",
+          "expected": "Discount line removed; total equals pre-promo total"
+        }
+      ],
+      "expected": "Removing promo restores the original total.",
+      "automationNote": "Apply CART5, then Remove: the promo line goes and Total Payable is back to the pre-promo total. FINDING: removing the promo makes no server call (applying does: POST cart/discount); check the order is placed without it.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        },
+        {
+          "name": "Remove the promo",
+          "action": "tap",
+          "text": "Remove",
+          "row": "“{{env.TEST_PROMO_DEFAULT}}” applied"
+        },
+        {
+          "name": "Promo line gone",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false,
+          "absent": true
+        },
+        {
+          "name": "Total back to the pre-promo total",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37856",
+      "name": "Verify flat-amount promo code deducts the exact amount",
+      "type": "app",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37856",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Fixed-amount promo (e.g., $5 off) active",
+      "manualSteps": [
+        {
+          "action": "Apply the $5 promo",
+          "expected": "Success"
+        },
+        {
+          "action": "Check discount line",
+          "expected": "Shows -$5.00 and total reduced by $5.00"
+        }
+      ],
+      "expected": "Flat promo deducts the exact configured amount.",
+      "automationNote": "LAX checkout: {{env.TEST_PROMO_FLAT}} (NEXT5, $5 flat, airport) gives a -$5.00 line and the lines add up. Applying it does not use it up (no payment).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember listing A total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "a"
+        },
+        {
+          "name": "Book Now on listing A",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_FLAT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_FLAT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_FLAT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Exactly -$5.00",
+          "action": "expectScreen",
+          "text": "-$5.00",
+          "exact": true
+        },
+        {
+          "name": "Lines add up, total went down",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c37858",
+      "name": "Verify expired promo code is rejected",
+      "type": "app",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37858",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Expired promo code available",
+      "manualSteps": [
+        {
+          "action": "Apply expired code",
+          "expected": "Error indicating promo expired/invalid"
+        },
+        {
+          "action": "Check total",
+          "expected": "Unchanged"
+        }
+      ],
+      "expected": "Expired promo is rejected with a clear error.",
+      "automationNote": "LAX checkout: expired code {{env.TEST_PROMO_EXPIRED}} (TG2025) is refused with \"This promo code has expired\" and the total does not change.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember listing A total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "a"
+        },
+        {
+          "name": "Book Now on listing A",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_EXPIRED}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_EXPIRED}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Let the server answer",
+          "action": "wait",
+          "ms": 2500
+        },
+        {
+          "name": "Rejection message",
+          "action": "expectScreen",
+          "text": "promo code has expired",
+          "exact": false
+        },
+        {
+          "name": "Not applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_EXPIRED}}” applied",
+          "exact": false,
+          "absent": true
+        },
+        {
+          "name": "Close the promo sheet",
+          "action": "tap",
+          "desc": "Close sheet",
+          "optional": true
+        },
+        {
+          "name": "Back on checkout",
+          "action": "back",
+          "optional": true
+        },
+        {
+          "name": "Total unchanged",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 2,
+          "equals": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c37859",
+      "name": "Verify vertical-restricted promo is rejected for a non-eligible vertical",
+      "type": "app",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37859",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Promo restricted to Airport vertical; Hourly item in cart",
+      "manualSteps": [
+        {
+          "action": "Apply airport-only promo on hourly checkout",
+          "expected": "Error: promo not applicable to this booking"
+        }
+      ],
+      "expected": "Promo restrictions by vertical/listing are enforced.",
+      "automationNote": "LAX (airport) checkout: hourly-only code {{env.TEST_PROMO_HOURLY_ONLY}} (HPREV10) is not applied and the total does not change.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember listing A total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "a"
+        },
+        {
+          "name": "Book Now on listing A",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_HOURLY_ONLY}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_HOURLY_ONLY}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Let the server answer",
+          "action": "wait",
+          "ms": 2500
+        },
+        {
+          "name": "Not applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_HOURLY_ONLY}}” applied",
+          "exact": false,
+          "absent": true
+        },
+        {
+          "name": "Close the promo sheet",
+          "action": "tap",
+          "desc": "Close sheet",
+          "optional": true
+        },
+        {
+          "name": "Back on checkout",
+          "action": "back",
+          "optional": true
+        },
+        {
+          "name": "Total unchanged",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 2,
+          "equals": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c37860",
+      "name": "Verify promo with minimum order value is rejected below threshold",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37860",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Promo with minimum order $50; cart total $30",
+      "manualSteps": [
+        {
+          "action": "Apply the min-$50 promo",
+          "expected": "Error stating minimum order requirement"
+        }
+      ],
+      "expected": "Promo is not applied when the cart is below the minimum order value.",
+      "automationNote": "Needs a promo with a minimum order value."
+    },
+    {
+      "id": "c37861",
+      "name": "Verify single-use promo cannot be reused by the same user",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37861",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; User has already used a one-time-per-user promo",
+      "manualSteps": [
+        {
+          "action": "Apply the already-used promo",
+          "expected": "Error 'already used' shown; total unchanged"
+        }
+      ],
+      "expected": "Per-user usage limit is enforced.",
+      "automationNote": "Needs a one-time promo already used by testuser77."
+    },
+    {
+      "id": "c37863",
+      "name": "Verify applied promo persists/re-evaluates when dates are edited",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37863",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Promo applied; Hourly item",
+      "manualSteps": [
+        {
+          "action": "Apply promo",
+          "expected": "Discount shown"
+        },
+        {
+          "action": "Edit dates to extend duration",
+          "expected": "Quote reloads"
+        },
+        {
+          "action": "Check discount",
+          "expected": "Promo still applied and discount recalculated on new subtotal (or removed with message if no longer eligible)"
+        }
+      ],
+      "expected": "Promo is re-evaluated against the new quote correctly.",
+      "automationNote": "Apply CART5, then move check-out 2 hours later on checkout: the app re-quotes and the promo is still applied; lines add up.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        },
+        {
+          "name": "Remember the check-out time",
+          "action": "saveText",
+          "match": "\\d\\d:\\d\\d [AP]M$",
+          "minY": 900,
+          "maxY": 1200,
+          "index": 1,
+          "var": "outBefore"
+        },
+        {
+          "name": "Tap the check-out time",
+          "action": "tap",
+          "match": "\\d\\d:\\d\\d [AP]M$",
+          "minY": 900,
+          "maxY": 1200,
+          "index": 1
+        },
+        {
+          "name": "Time picker open",
+          "action": "expectScreen",
+          "text": "Confirm"
+        },
+        {
+          "name": "Hour +1",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Hour +2",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Confirm",
+          "action": "tap",
+          "text": "Confirm"
+        },
+        {
+          "name": "Cart updated",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart$",
+          "method": "POST",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Re-quoted",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkout",
+          "method": "GET",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Promo still applied after the date change",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Lines add up",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37864",
+      "name": "Verify a 100% discount promo results in $0 total and order can be placed per prod rules",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37864",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; 100% off promo available",
+      "manualSteps": [
+        {
+          "action": "Apply 100% promo",
+          "expected": "Total becomes $0.00 (or fees remain per prod)"
+        },
+        {
+          "action": "Tap Place Order",
+          "expected": "Order placed without card charge or card still required per prod behaviour"
+        }
+      ],
+      "expected": "Zero-total order behaviour matches production.",
+      "automationNote": "Needs a 100% promo and places an order."
+    },
+    {
+      "id": "c37867",
+      "name": "Verify auto-applied discount is shown in checkout without entering a code",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37867",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Auto-applied offer / Way discount configured for listing",
+      "manualSteps": [
+        {
+          "action": "Open checkout for the discounted listing",
+          "expected": "Discount line shown automatically with label"
+        },
+        {
+          "action": "Apply an additional promo",
+          "expected": "Stacking behaviour (allowed/replaced) matches prod"
+        }
+      ],
+      "expected": "Automatic discounts display correctly and stacking rules match prod.",
+      "automationNote": "Some lots show an automatic \"Way+ discount\" line with Remove (e.g. 217 West 44th Street, hourly: -$16.00 on $26.00). Not automated: which lots get it varies."
+    },
+    {
+      "id": "c37868",
+      "name": "Verify Way+ member discount is applied on checkout",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37868",
+      "preconditions": "Logged-in Way+ member; Way+-eligible listing in cart",
+      "manualSteps": [
+        {
+          "action": "Open checkout",
+          "expected": "Way+ savings line shown (e.g., 'Way+ savings -$X')"
+        },
+        {
+          "action": "Check total",
+          "expected": "Total reduced by Way+ savings"
+        }
+      ],
+      "expected": "Way+ member price/savings applied and shown on checkout.",
+      "automationNote": "Needs a Way+ member test account."
+    },
+    {
+      "id": "c37870",
+      "name": "Verify joining Way+ from checkout applies savings to current order",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37870",
+      "preconditions": "Logged-in non-member; Way+-eligible listing in cart",
+      "manualSteps": [
+        {
+          "action": "Tap Join Way+ on checkout and complete enrolment with test card",
+          "expected": "Enrolment success"
+        },
+        {
+          "action": "Return to checkout",
+          "expected": "Way+ savings applied; membership fee line added if charged with order per prod"
+        }
+      ],
+      "expected": "After joining, current checkout reflects Way+ pricing correctly.",
+      "automationNote": "Enrols in Way+ with a card (a payment)."
+    },
+    {
+      "id": "c37872",
+      "name": "Verify Way+ savings and promo code interplay",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37872",
+      "preconditions": "Logged-in Way+ member; promo code and Way+ both applicable",
+      "manualSteps": [
+        {
+          "action": "Apply promo on Way+ checkout",
+          "expected": "Promo applied"
+        },
+        {
+          "action": "Check summary",
+          "expected": "Way+ savings and promo shown as separate lines; total correct; stacking matches prod"
+        }
+      ],
+      "expected": "Combined discounts are calculated in the same order and amount as production.",
+      "automationNote": "FINDING: with the automatic Way+ discount applied, \"I have a promo code\" is greyed out; removing the Way+ discount enables it. So they do not stack in the app. Needs a Way+ member account for the member part."
+    },
+    {
+      "id": "c37874",
+      "name": "Verify order is placed successfully with a new test card",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37874",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item in cart; vehicle and contact details filled",
+      "manualSteps": [
+        {
+          "action": "Select Add new card and enter test Visa 4111 1111 1111 1111, exp 12/30, CVV 123, ZIP 94016",
+          "expected": "Card fields validated"
+        },
+        {
+          "action": "Tap Place Order",
+          "expected": "Loader shown; button disabled to prevent double tap"
+        },
+        {
+          "action": "Wait for response",
+          "expected": "Thank You page with order/booking ID"
+        }
+      ],
+      "expected": "Order is created, card is charged the quoted total, and Thank You page displays the booking ID.",
+      "automationNote": "Types a new test card and pays: a person adds the card (no card data in cases)."
+    },
+    {
+      "id": "c37875",
+      "name": "Verify order is placed using a saved card",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37875",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Saved test card on account",
+      "manualSteps": [
+        {
+          "action": "Select saved card ending 1111",
+          "expected": "Card selected (CVV prompt if prod requires)"
+        },
+        {
+          "action": "Tap Place Order",
+          "expected": "Thank You page shown"
+        }
+      ],
+      "expected": "Order succeeds with saved card and the booking appears in My Orders.",
+      "automationNote": "Pays with the saved card: same flow as Airport C37280 (pays: true), runs only when you start it."
+    },
+    {
+      "id": "c37876",
+      "name": "Verify 'Save this card' saves the card for future checkouts",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37876",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; New card; 'Save card' checkbox available",
+      "manualSteps": [
+        {
+          "action": "Enter new test Mastercard 5555 5555 5555 4444 with Save card checked",
+          "expected": "�"
+        },
+        {
+          "action": "Place order",
+          "expected": "Success"
+        },
+        {
+          "action": "Start new checkout",
+          "expected": "Card ending 4444 listed in saved cards"
+        }
+      ],
+      "expected": "Card used with Save checked appears in saved cards list.",
+      "automationNote": "Types a new card and pays."
+    },
+    {
+      "id": "c37877",
+      "name": "Verify declined card shows payment failure and no order is created",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37877",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Gateway test decline card (e.g., 4000 0000 0000 0002)",
+      "manualSteps": [
+        {
+          "action": "Enter decline test card and place order",
+          "expected": "Error 'Payment declined' (prod copy) shown; user stays on checkout"
+        },
+        {
+          "action": "Check My Orders",
+          "expected": "No new order"
+        }
+      ],
+      "expected": "Declined payment does not create an order and the user can retry with another card.",
+      "automationNote": "Needs a decline test card added to the allowed test cards, typed by a person."
+    },
+    {
+      "id": "c37878",
+      "name": "Verify CVV/AVS failure is handled",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37878",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Test card with incorrect CVV / AVS mismatch ZIP",
+      "manualSteps": [
+        {
+          "action": "Enter test card with wrong CVV or mismatched ZIP per gateway test rules",
+          "expected": "�"
+        },
+        {
+          "action": "Place order",
+          "expected": "Verification failure message shown; no order created"
+        }
+      ],
+      "expected": "CVV/AVS failure shows the correct error and blocks order creation.",
+      "automationNote": "Needs a CVV/ZIP failure test card, typed by a person."
+    },
+    {
+      "id": "c37880",
+      "name": "Verify double-tap on Place Order creates only one order and one charge",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37880",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item in cart; slow network (throttle 3G)",
+      "manualSteps": [
+        {
+          "action": "Tap Place Order twice quickly",
+          "expected": "Button disabled after first tap"
+        },
+        {
+          "action": "Wait for completion",
+          "expected": "Single Thank You page"
+        },
+        {
+          "action": "Check My Orders and gateway",
+          "expected": "Only one order and one charge"
+        }
+      ],
+      "expected": "Only one order/charge results from rapid repeated taps.",
+      "automationNote": "Pays; needs network throttling."
+    },
+    {
+      "id": "c37881",
+      "name": "Verify app killed/backgrounded during order placement",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37881",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Item in cart",
+      "manualSteps": [
+        {
+          "action": "Tap Place Order and immediately background/kill the app",
+          "expected": "�"
+        },
+        {
+          "action": "Reopen app and open My Orders",
+          "expected": "Order either exists once (with confirmation email) or not at all; no charge without order"
+        }
+      ],
+      "expected": "No orphan charges; order state is consistent after interruption.",
+      "automationNote": "Pays and kills the app mid-order; check orders afterwards by hand."
+    },
+    {
+      "id": "c37882",
+      "name": "Verify order placement with Amex test card (4-digit CVV)",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37882",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Test Amex 3782 822463 10005",
+      "manualSteps": [
+        {
+          "action": "Enter Amex test card, CVV 1234",
+          "expected": "Card brand icon shows Amex; 4-digit CVV accepted"
+        },
+        {
+          "action": "Place order",
+          "expected": "Success"
+        }
+      ],
+      "expected": "Amex test card is accepted and order is placed.",
+      "automationNote": "Types an Amex test card and pays."
+    },
+    {
+      "id": "c37883",
+      "name": "Verify order placement with Apple Pay",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37883",
+      "preconditions": "Logged-in user; iOS device with sandbox Apple Pay test card in Wallet; item in cart",
+      "manualSteps": [
+        {
+          "action": "Select Apple Pay as payment method",
+          "expected": "Apple Pay button displayed"
+        },
+        {
+          "action": "Tap Apple Pay and authenticate with Face ID/Touch ID",
+          "expected": "Payment sheet shows merchant Way.com and correct total"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Thank You page with booking ID"
+        }
+      ],
+      "expected": "Order placed via Apple Pay with amount equal to the checkout total.",
+      "automationNote": "iOS only (Apple Pay). The hub drives Android only."
+    },
+    {
+      "id": "c37885",
+      "name": "Verify guest can place order with Apple Pay and contact details from sheet",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37885",
+      "preconditions": "Guest user; iOS with sandbox Apple Pay",
+      "manualSteps": [
+        {
+          "action": "As guest select Apple Pay",
+          "expected": "Sheet requests email/phone if prod does"
+        },
+        {
+          "action": "Authorize",
+          "expected": "Order placed; confirmation sent to provided email"
+        }
+      ],
+      "expected": "Guest Apple Pay order succeeds and is linked to guest email.",
+      "automationNote": "iOS only (Apple Pay), guest."
+    },
+    {
+      "id": "c37886",
+      "name": "Verify Apple Pay amount reflects promo/Way+ discounted total",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37886",
+      "preconditions": "Logged-in; iOS sandbox Apple Pay; promo applied",
+      "manualSteps": [
+        {
+          "action": "Apply promo, select Apple Pay",
+          "expected": "Sheet total equals discounted checkout total"
+        }
+      ],
+      "expected": "Apple Pay sheet amount always equals the final checkout total.",
+      "automationNote": "iOS only (Apple Pay)."
+    },
+    {
+      "id": "c37887",
+      "name": "Verify order placement with Google Pay",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37887",
+      "preconditions": "Logged-in user; Android device with Google Pay test environment card; item in cart",
+      "manualSteps": [
+        {
+          "action": "Select Google Pay",
+          "expected": "Google Pay button shown"
+        },
+        {
+          "action": "Tap and choose test card in Google Pay sheet",
+          "expected": "Sheet shows correct total"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Thank You page with booking ID"
+        }
+      ],
+      "expected": "Order placed via Google Pay for the exact checkout total.",
+      "automationNote": "Google Pay sheet is outside the app (Google UI) and pays; needs a Google Pay test card on the phone."
+    },
+    {
+      "id": "c37890",
+      "name": "Verify guest can place order with Google Pay",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37890",
+      "preconditions": "Guest user; Android with Google Pay test env",
+      "manualSteps": [
+        {
+          "action": "As guest fill contact info and select Google Pay",
+          "expected": "Sheet opens"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Order placed; confirmation email sent to guest email"
+        }
+      ],
+      "expected": "Guest Google Pay order succeeds.",
+      "automationNote": "Guest + Google Pay; signs testuser77 out."
+    },
+    {
+      "id": "c37894",
+      "name": "Verify guest order does not appear for a different account",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37894",
+      "preconditions": "Guest order with email E; logged in as different account F",
+      "manualSteps": [
+        {
+          "action": "Log in as F and open My Orders",
+          "expected": "Order placed with E is not listed"
+        }
+      ],
+      "expected": "Orders are never mapped to a non-matching account.",
+      "automationNote": "Needs a guest order and a second account."
+    },
+    {
+      "id": "c37896",
+      "name": "Verify saved card list loads from the gateway on checkout and Payment Methods",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "automated"
+      ],
+      "testCaseId": "C37896",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user with 2+ saved test cards on gateway",
+      "manualSteps": [
+        {
+          "action": "Open checkout",
+          "expected": "payment section → Saved cards listed with brand icon, last 4 digits, expiry"
+        },
+        {
+          "action": "Open Account",
+          "expected": "Payment Methods → Same cards listed"
+        }
+      ],
+      "expected": "Saved cards list matches gateway data and prod app display.",
+      "automationNote": "testuser77 has one saved card (Stripe test Visa 4242), so this checks one card, not 2+. Checkout payment sheet lists it (masked, \"Primary\") with Google Pay, PayPal, Venmo; Account > Saved cards lists the same last 4 as \"Visa Card\". The app shows no expiry date.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Cards loaded from the gateway",
+          "action": "expectCall",
+          "url": "^/ms-user/v1/cardmanagement/user-allcards",
+          "anyTime": true
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "Remember the saved card last 4",
+          "action": "saveText",
+          "match": "^XXX-(\\d{4})$",
+          "var": "last4"
+        },
+        {
+          "name": "Marked Primary",
+          "action": "expectScreen",
+          "text": "Primary",
+          "exact": true
+        },
+        {
+          "name": "View more (if shown)",
+          "action": "tap",
+          "text": "View 1 more",
+          "optional": true
+        },
+        {
+          "name": "Wallets listed too",
+          "action": "expectScreen",
+          "text": "Google Pay",
+          "exact": true
+        },
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "text": "Account"
+        },
+        {
+          "name": "Saved cards",
+          "action": "tap",
+          "text": "Saved cards",
+          "scroll": 4
+        },
+        {
+          "name": "Cards loaded",
+          "action": "expectCall",
+          "url": "^/ms-user/v1/cardmanagement/user-allcards"
+        },
+        {
+          "name": "Same card in Saved cards",
+          "action": "expectScreen",
+          "text": "XXXX XXXX XXXX {{last4}}",
+          "exact": true
+        },
+        {
+          "name": "Brand shown",
+          "action": "expectScreen",
+          "match": "^\\w+ Card$"
+        }
+      ]
+    },
+    {
+      "id": "c37897",
+      "name": "Verify default card is pre-selected on checkout",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cart",
+        "checkout",
+        "automated"
+      ],
+      "testCaseId": "C37897",
+      "section": "Cart, checkout & saved cards",
+      "preconditions": "Logged-in user with saved cards; one marked default",
+      "manualSteps": [
+        {
+          "action": "Open checkout",
+          "expected": "Default card pre-selected"
+        }
+      ],
+      "expected": "Default saved card is auto-selected.",
+      "automationNote": "The card marked Default in Account > Saved cards is the one pre-selected under Payment Method on checkout.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "text": "Account"
+        },
+        {
+          "name": "Saved cards",
+          "action": "tap",
+          "text": "Saved cards",
+          "scroll": 4
+        },
+        {
+          "name": "Cards loaded",
+          "action": "expectCall",
+          "url": "^/ms-user/v1/cardmanagement/user-allcards"
+        },
+        {
+          "name": "Remember the Default card last 4",
+          "action": "saveText",
+          "match": "^X{4} X{4} X{4} (\\d{4})$",
+          "under": "Default",
+          "var": "def"
+        },
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Default card pre-selected",
+          "action": "expectScreen",
+          "text": "XXX-{{def}}",
+          "exact": true,
+          "row": "Payment Method"
+        }
+      ]
+    },
+    {
+      "id": "c37898",
+      "name": "Verify deleting a saved card removes it from the list",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37898",
+      "preconditions": "Logged-in user with saved card",
+      "manualSteps": [
+        {
+          "action": "In Payment Methods, delete card ending 4444",
+          "expected": "Confirmation dialog shown"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Card removed; list refreshes"
+        },
+        {
+          "action": "Open checkout",
+          "expected": "Card not listed"
+        }
+      ],
+      "expected": "Deleted card is removed from gateway and all lists.",
+      "automationNote": "Deletes a saved card: testuser77 has only the 4242 card the paying cases use. Needs a second card added first."
+    },
+    {
+      "id": "c37902",
+      "name": "Verify guest user does not see saved cards",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37902",
+      "preconditions": "Guest user",
+      "manualSteps": [
+        {
+          "action": "As guest open checkout",
+          "expected": "No saved cards section; only new card/wallet options"
+        }
+      ],
+      "expected": "Saved cards are only shown to logged-in users.",
+      "automationNote": "Needs the app signed out (guest)."
+    },
+    {
+      "id": "c37903",
+      "name": "Verify adding a new card from Payment Methods",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37903",
+      "preconditions": "Logged-in user",
+      "manualSteps": [
+        {
+          "action": "Open Payment Methods",
+          "expected": "Add Card → Card form opens"
+        },
+        {
+          "action": "Enter test Visa 4111 1111 1111 1111, exp 12/30, CVV 123, name, billing ZIP",
+          "expected": "Brand detected as Visa"
+        },
+        {
+          "action": "Tap Save",
+          "expected": "Card added and listed"
+        }
+      ],
+      "expected": "Card saved to gateway and visible in list.",
+      "automationNote": "Types a new card in Saved cards → Add Card (card data typed by a person, not stored in cases)."
+    },
+    {
+      "id": "c37915",
+      "name": "Verify Thank You page shows booking details",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37915",
+      "preconditions": "Logged-in user just placed an order",
+      "manualSteps": [
+        {
+          "action": "Complete order",
+          "expected": "Thank You page loads"
+        },
+        {
+          "action": "Check details",
+          "expected": "Booking ID, listing name/address, dates/times, amount paid and payment method last 4 shown"
+        },
+        {
+          "action": "Tap View Order",
+          "expected": "Order summary opens"
+        }
+      ],
+      "expected": "Thank You page shows complete, correct booking information.",
+      "automationNote": "Needs a paid order (after Airport C37280 / C37875 runs)."
+    },
+    {
+      "id": "c37917",
+      "name": "Verify milestone card is displayed after reaching a booking milestone",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37917",
+      "preconditions": "Logged-in user close to a booking milestone (e.g., N-1 bookings)",
+      "manualSteps": [
+        {
+          "action": "Place the milestone order",
+          "expected": "Thank You page loads"
+        },
+        {
+          "action": "Check milestone card",
+          "expected": "Milestone/rewards card with correct count and reward copy shown"
+        }
+      ],
+      "expected": "Milestone card appears with correct progress/reward.",
+      "automationNote": "Needs an account one booking short of a milestone."
+    },
+    {
+      "id": "c37920",
+      "name": "Gap Check: Confirm whether promo codes stack with Way+ savings and auto-applied discounts in ms-orders",
+      "type": "manual",
+      "section": "Cart, checkout & saved cards",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37920",
+      "preconditions": "Product/dev input required",
+      "manualSteps": [
+        {
+          "action": "Review promo/Way+ stacking rules in prod",
+          "expected": "Document current behaviour"
+        },
+        {
+          "action": "Compare with ms-orders quote output",
+          "expected": "Confirm with product whether rule is unchanged"
+        }
+      ],
+      "expected": "Stacking rules agreed and documented; test cases updated accordingly.",
+      "automationNote": "Observed in the app: the automatic Way+ discount and a promo code (CART5) cannot be combined; the promo option is disabled until the Way+ discount is removed. Confirm the rule in ms-orders with product."
+    }
+  ]
+}

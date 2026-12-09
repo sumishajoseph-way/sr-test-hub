@@ -1,0 +1,368 @@
+{
+  "suite": "scan-and-pay-passport-zones",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37553",
+      "name": "Verify guest can view zone rates before login",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37553",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build); Scan & Pay zone QR/zone code available",
+      "manualSteps": [
+        {
+          "action": "As guest scan zone QR",
+          "expected": "Rates shown"
+        },
+        {
+          "action": "Select rate and Continue",
+          "expected": "Login/guest checkout prompt per prod"
+        }
+      ],
+      "expected": "Guest can view rates; auth required according to prod flow.",
+      "automationNote": "Not automated: needs the app signed out (guest) and a camera scan of a zone QR poster."
+    },
+    {
+      "id": "c37559",
+      "name": "Verify extension crossing into a different rate period",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37559",
+      "preconditions": "Logged-in user with an active Scan & Pay zone session; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Session ending 5:45 PM in zone with rate change at 6 PM",
+          "expected": "Open Extend +1 hr"
+        },
+        {
+          "action": "Check price",
+          "expected": "Calculated per both rate periods as on prod"
+        }
+      ],
+      "expected": "Boundary-crossing extension priced correctly.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37560",
+      "name": "Verify zone checkout info screen content",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37560",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Select a rate on zone screen and Continue",
+          "expected": "Checkout info shows zone name/number, address, duration, start and end time, vehicle, payment, price breakdown (parking, convenience fee, tax), total"
+        }
+      ],
+      "expected": "All checkout info fields are correct.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37564",
+      "name": "Verify (Prod parity) zone checkout fees and total match prod",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37564",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Note checkout breakdown for zone Z, 1 hr",
+          "expected": "Compare with prod for same zone/duration"
+        }
+      ],
+      "expected": "Fees, taxes and total identical to prod.",
+      "automationNote": "Not automated: prod parity (www.way.com) plus a zone QR scan."
+    },
+    {
+      "id": "c37565",
+      "name": "Verify promo code on zone checkout",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37565",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Apply valid Scan & Pay promo",
+          "expected": "Discount applied"
+        },
+        {
+          "action": "Apply hourly-only promo",
+          "expected": "Rejected if not applicable"
+        }
+      ],
+      "expected": "Promo eligibility enforced.",
+      "automationNote": "Use CART5 (if valid for zones)."
+    },
+    {
+      "id": "c37566",
+      "name": "Verify successful zone order with saved card",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37566",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "On zone checkout tap Pay",
+          "expected": "Processing then confirmation with order ID, zone, plate, end time and countdown"
+        },
+        {
+          "action": "Open My Bookings",
+          "expected": "Active zone session listed"
+        }
+      ],
+      "expected": "Zone order created; receipt email/SMS sent.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37568",
+      "name": "Verify declined card on zone order",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37568",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Select declined card and Pay",
+          "expected": "Error; no session created"
+        }
+      ],
+      "expected": "No order on payment failure.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37570",
+      "name": "Verify double tap on Pay for zone order",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37570",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Tap Pay twice quickly",
+          "expected": "Single session and single charge"
+        }
+      ],
+      "expected": "No duplicate orders.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37572",
+      "name": "Verify guest zone payment via phone/email (if supported)",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37572",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build); Scan & Pay zone QR/zone code available",
+      "manualSteps": [
+        {
+          "action": "As guest select rate and choose 'Continue as guest'",
+          "expected": "Phone/email and plate fields shown"
+        },
+        {
+          "action": "Enter details and card, Pay",
+          "expected": "Confirmation with receipt to phone/email"
+        }
+      ],
+      "expected": "Guest zone order works as on prod.",
+      "automationNote": "Not automated: needs the app signed out (guest) and a camera scan of a zone QR poster."
+    },
+    {
+      "id": "c37573",
+      "name": "Verify zone order when network drops during payment",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37573",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android; active Scan & Pay zone configured",
+      "manualSteps": [
+        {
+          "action": "Tap Pay and immediately enable airplane mode",
+          "expected": "Error or pending state"
+        },
+        {
+          "action": "Reconnect and open My Bookings",
+          "expected": "Either one session (charged) or none (not charged); never charged without session"
+        }
+      ],
+      "expected": "Payment and order state remain consistent.",
+      "automationNote": "Not automated: needs airplane mode toggled mid-payment (device setting) and a zone QR scan."
+    },
+    {
+      "id": "c37574",
+      "name": "Verify successful extension order",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37574",
+      "preconditions": "Logged-in user with an active Scan & Pay zone session; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open active session and tap Extend",
+          "expected": "Choose +1 hr"
+        },
+        {
+          "action": "Review new end time and price",
+          "expected": "Tap Pay"
+        },
+        {
+          "action": "Confirmation shown",
+          "expected": "Session end time increased by 1 hr; countdown updated"
+        }
+      ],
+      "expected": "Extension order created and linked to original session.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37576",
+      "name": "Verify extension with declined card",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37576",
+      "preconditions": "Logged-in user with an active Scan & Pay zone session; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Select declined card on extension",
+          "expected": "Pay → Error; end time unchanged"
+        }
+      ],
+      "expected": "Failed extension does not alter session.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37577",
+      "name": "Verify multiple extensions on the same session",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37577",
+      "preconditions": "Logged-in user with an active Scan & Pay zone session; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Extend +30 min",
+          "expected": "Success"
+        },
+        {
+          "action": "Extend again +30 min",
+          "expected": "Success; end time increased by 1 hr total; both extensions in order history"
+        }
+      ],
+      "expected": "Multiple extensions accumulate correctly within max stay.",
+      "automationNote": "Not automated: Scan & Pay starts only from the Home QR Code icon with a camera scan of a zone QR poster (no zone-number entry on Android), and needs camera permission. Needs a printed/displayed dev zone QR and the user's OK to grant camera access."
+    },
+    {
+      "id": "c37586",
+      "name": "Gap Check: Confirm whether convenience fee is charged again on each extension",
+      "type": "manual",
+      "section": "Scan & Pay / Passport zones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37586",
+      "preconditions": "Logged-in user with an active Scan & Pay zone session; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Extend a session on rewrite and prod",
+          "expected": "Compare fee lines"
+        },
+        {
+          "action": "Confirm fee rule with product",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Extension fee rule agreed and matches prod.",
+      "automationNote": "Gap check for product (fee on each extension); needs a zone session on rewrite and prod."
+    }
+  ]
+}

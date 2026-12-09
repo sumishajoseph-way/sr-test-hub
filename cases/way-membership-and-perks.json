@@ -1,0 +1,2514 @@
+{
+  "suite": "way-membership-and-perks",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38003",
+      "name": "Verify Way+ membership price displays with correct currency and billing period",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38003",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open Way+ landing",
+          "expected": "Price shown e.g. '$X/year' or '$X/month'"
+        },
+        {
+          "action": "Compare with admin-configured plan price",
+          "expected": "Values match exactly including cents"
+        },
+        {
+          "action": "Check billing period label",
+          "expected": "Matches plan (monthly/annual)"
+        }
+      ],
+      "expected": "Displayed price and period match configured plan.",
+      "automationNote": "Manage subscriptions → Way+ → active plan: the price shows as $NN.NN/month (testuser77 has Way+ Emerald).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Price with $ and /month",
+          "action": "expectScreen",
+          "match": "^\\$\\d+(\\.\\d\\d)?/month$"
+        }
+      ]
+    },
+    {
+      "id": "c38004",
+      "name": "Verify price is consistent across landing, plan selection and checkout",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38004",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Note price on landing",
+          "expected": "Value A"
+        },
+        {
+          "action": "Tap Join",
+          "expected": "Plan selection/checkout shows price → Same as A"
+        },
+        {
+          "action": "Proceed to payment summary",
+          "expected": "Subtotal, tax (if any) and total consistent with A"
+        }
+      ],
+      "expected": "Price never changes between screens unless a discount is applied.",
+      "automationNote": "Not automated: landing / plan selection / checkout are only shown to non-members, and testuser77 has an active Way+ plan. Needs a non-member test account."
+    },
+    {
+      "id": "c38005",
+      "name": "Verify discounted/strikethrough price display when promotional pricing is active",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38005",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Configure promo price for Way+ in admin"
+        },
+        {
+          "action": "Open Way+ landing",
+          "expected": "Original price strikethrough and promo price shown"
+        },
+        {
+          "action": "Proceed to checkout",
+          "expected": "Charged amount = promo price"
+        }
+      ],
+      "expected": "Promo pricing displayed and charged correctly.",
+      "automationNote": "Not automated: needs promotional Way+ pricing switched on in admin."
+    },
+    {
+      "id": "c38008",
+      "name": "Verify logged-in user can purchase Way+ with saved card",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38008",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android; saved card on file",
+      "manualSteps": [
+        {
+          "action": "Open Way+ landing",
+          "expected": "Tap 'Join Way+' → Checkout opens with user email prefilled"
+        },
+        {
+          "action": "Select saved card",
+          "expected": "Card selected"
+        },
+        {
+          "action": "Tap 'Pay/Subscribe'",
+          "expected": "Processing then success screen with membership ID"
+        },
+        {
+          "action": "Open My Way+",
+          "expected": "Status Active, start date today, next renewal date shown"
+        }
+      ],
+      "expected": "Membership activated, card charged once, confirmation email sent.",
+      "automationNote": "Not automated: buys Way+ (a payment) and testuser77 is already a member; needs a non-member account."
+    },
+    {
+      "id": "c38009",
+      "name": "Verify purchase with newly added card",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38009",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open Way+ checkout",
+          "expected": "Tap 'Add new card'"
+        },
+        {
+          "action": "Enter valid card number, expiry, CVV, ZIP",
+          "expected": "Card accepted"
+        },
+        {
+          "action": "Tap Subscribe",
+          "expected": "Success screen"
+        },
+        {
+          "action": "Check Wallet/Payment methods",
+          "expected": "New card saved (if save option checked)"
+        }
+      ],
+      "expected": "Purchase succeeds with new card and card is saved as per user choice.",
+      "automationNote": "Not automated: types a new card and pays; card entry is done by a person."
+    },
+    {
+      "id": "c38010",
+      "name": "Verify purchase using Apple Pay / Google Pay",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38010",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open checkout on iOS",
+          "expected": "Select Apple Pay (Android → Google Pay)"
+        },
+        {
+          "action": "Authenticate wallet sheet",
+          "expected": "Payment authorized"
+        },
+        {
+          "action": "Observe",
+          "expected": "Success screen; membership active"
+        }
+      ],
+      "expected": "Wallet payment completes Way+ purchase.",
+      "automationNote": "Not automated: Google Pay sheet is outside the app; Apple Pay is iOS only."
+    },
+    {
+      "id": "c38011",
+      "name": "Verify purchase fails gracefully with declined card",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38011",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open checkout",
+          "expected": "Enter test declined card"
+        },
+        {
+          "action": "Tap Subscribe",
+          "expected": "Error 'Your card was declined' shown"
+        },
+        {
+          "action": "Open My Way+ / Profile",
+          "expected": "No active membership, no charge recorded"
+        }
+      ],
+      "expected": "No membership created on decline; clear error displayed.",
+      "automationNote": "Not automated: needs a decline test card typed by a person, and a non-member account."
+    },
+    {
+      "id": "c38013",
+      "name": "Verify double tap on Subscribe does not create duplicate membership/charge",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38013",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open checkout with valid card"
+        },
+        {
+          "action": "Tap Subscribe twice rapidly",
+          "expected": "Button disabled after first tap, loader shown"
+        },
+        {
+          "action": "Check My Way+ and transactions",
+          "expected": "Exactly one membership and one charge"
+        }
+      ],
+      "expected": "Idempotent purchase; no duplicates.",
+      "automationNote": "Not automated: pays (double tap on Subscribe) and needs a non-member account."
+    },
+    {
+      "id": "c38014",
+      "name": "Verify app behavior when killed during Way+ payment processing",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38014",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Tap Subscribe",
+          "expected": "While loader showing, kill app"
+        },
+        {
+          "action": "Relaunch and login",
+          "expected": "Open Way+ → Membership state reflects backend (active if charged, otherwise not)"
+        },
+        {
+          "action": "Check email/transactions",
+          "expected": "Consistent with membership state"
+        }
+      ],
+      "expected": "No charged-but-inactive or active-but-uncharged state.",
+      "automationNote": "Not automated: pays and kills the app mid-payment; check by hand."
+    },
+    {
+      "id": "c38015",
+      "name": "Verify active member cannot purchase Way+ again",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38015",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Login with active member",
+          "expected": "Try deep link to Way+ checkout"
+        },
+        {
+          "action": "Observe",
+          "expected": "Redirected to My Way+ or message 'You are already a Way+ member'"
+        },
+        {
+          "action": "Confirm",
+          "expected": "No second charge possible"
+        }
+      ],
+      "expected": "Duplicate purchase blocked for active members.",
+      "automationNote": "testuser77 is an active member: the Way+ tile opens the member plan page (benefits), with no Join/Subscribe button.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Way+ tile",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Member plan page",
+          "action": "expectScreen",
+          "match": "^Way\\+ \\w+$"
+        },
+        {
+          "name": "Benefits listed",
+          "action": "expectScreen",
+          "text": "ALL BENEFITS",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "No Join Way+ button",
+          "action": "expectScreen",
+          "text": "Join",
+          "absent": true
+        },
+        {
+          "name": "No Subscribe button",
+          "action": "expectScreen",
+          "text": "Subscribe",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "c38016",
+      "name": "Verify guest tapping Join Way+ is prompted to login/signup",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38016",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Open Way+ landing as guest",
+          "expected": "Tap Join Way+"
+        },
+        {
+          "action": "Observe",
+          "expected": "Login/Sign up sheet or guest checkout option displayed per prod behaviour"
+        },
+        {
+          "action": "Login with non-member account",
+          "expected": "Returned to Way+ checkout with plan retained"
+        }
+      ],
+      "expected": "Guest is routed to auth and returned to checkout after login.",
+      "automationNote": "Not automated: needs the app signed out (guest); would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c38017",
+      "name": "Verify guest purchase via new signup activates membership on new account",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38017",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Tap Join Way+",
+          "expected": "Choose Sign up"
+        },
+        {
+          "action": "Complete signup with new email/phone + OTP",
+          "expected": "Account created"
+        },
+        {
+          "action": "Complete payment",
+          "expected": "Success; My Way+ shows Active on new account"
+        }
+      ],
+      "expected": "New account created and membership linked to it.",
+      "automationNote": "Not automated: needs a new sign-up and a payment."
+    },
+    {
+      "id": "c38018",
+      "name": "Verify guest checkout with email (if guest purchase is allowed) creates membership tied to email",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38018",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Tap Join Way+",
+          "expected": "Select continue as guest"
+        },
+        {
+          "action": "Enter email, name, phone and valid card",
+          "expected": "Validation passes"
+        },
+        {
+          "action": "Tap Subscribe",
+          "expected": "Success screen; confirmation email received at entered email"
+        },
+        {
+          "action": "Later sign up/login with same email",
+          "expected": "Membership visible in My Way+"
+        }
+      ],
+      "expected": "Guest membership attached to email and visible after login.",
+      "automationNote": "Not automated: guest purchase needs the app signed out and a payment."
+    },
+    {
+      "id": "c38020",
+      "name": "Verify guest using email of existing Way+ member is blocked",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38020",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Guest checkout",
+          "expected": "Enter email belonging to active member"
+        },
+        {
+          "action": "Tap Subscribe",
+          "expected": "Message 'This email already has Way+, please login'"
+        },
+        {
+          "action": "No charge recorded"
+        }
+      ],
+      "expected": "Duplicate membership via guest flow prevented.",
+      "automationNote": "Not automated: guest flow (signed out) with an existing member email."
+    },
+    {
+      "id": "c38023",
+      "name": "Verify complimentary membership expiry date and no auto-renew charge",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38023",
+      "preconditions": "Logged-in user with complimentary Way+",
+      "manualSteps": [
+        {
+          "action": "Open My Way+",
+          "expected": "Expiry date matches complimentary period"
+        },
+        {
+          "action": "Check auto-renew",
+          "expected": "Off / not applicable, or prompt to add card to continue"
+        },
+        {
+          "action": "Advance to expiry (test data)",
+          "expected": "Membership expires, no charge"
+        }
+      ],
+      "expected": "Complimentary plan ends without auto-charging.",
+      "automationNote": "Not automated: needs a complimentary membership on the account."
+    },
+    {
+      "id": "c38024",
+      "name": "Verify complimentary member gets same Way+ benefits at parking checkout",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38024",
+      "preconditions": "Logged-in user with complimentary Way+",
+      "manualSteps": [
+        {
+          "action": "Search parking and open a listing",
+          "expected": "Way+ member price/benefit shown"
+        },
+        {
+          "action": "Proceed to checkout",
+          "expected": "Way+ discount/fee waiver applied"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Benefit recorded in order"
+        }
+      ],
+      "expected": "Complimentary members receive full member benefits.",
+      "automationNote": "Not automated: needs a complimentary-member account."
+    },
+    {
+      "id": "c38030",
+      "name": "Verify valid referral voucher applies discount on Way+ checkout",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38030",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open Way+ checkout",
+          "expected": "Tap 'Have a referral code?'"
+        },
+        {
+          "action": "Enter valid referral code",
+          "expected": "Tap Apply → Success msg, discount line shown"
+        },
+        {
+          "action": "Total = price - discount",
+          "expected": "Complete payment; charged discounted amount"
+        }
+      ],
+      "expected": "Referral discount applied and charged correctly.",
+      "automationNote": "Not automated: needs a valid referral voucher and a non-member checkout."
+    },
+    {
+      "id": "c38032",
+      "name": "Verify user cannot apply their own referral code",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38032",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "(Second account flow) Using own code on own checkout",
+          "expected": "Tap Apply"
+        },
+        {
+          "action": "Observe",
+          "expected": "Error 'You cannot use your own referral code'"
+        },
+        {
+          "action": "Total unchanged"
+        }
+      ],
+      "expected": "Self-referral blocked.",
+      "automationNote": "Not automated: needs the Way+ checkout (non-member) to enter a referral code."
+    },
+    {
+      "id": "c38033",
+      "name": "Verify expired or already-used referral voucher rejected",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38033",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Enter referral voucher already redeemed by this user",
+          "expected": "Error 'Code already used'"
+        },
+        {
+          "action": "Enter expired voucher",
+          "expected": "Error 'Code expired'"
+        },
+        {
+          "action": "Total unchanged in both cases"
+        }
+      ],
+      "expected": "Used/expired vouchers rejected with specific messages.",
+      "automationNote": "Not automated: needs an expired/used referral voucher and the Way+ checkout."
+    },
+    {
+      "id": "c38034",
+      "name": "Verify referrer receives reward after referee completes Way+ purchase",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38034",
+      "preconditions": "Referrer A (member) and new user B",
+      "manualSteps": [
+        {
+          "action": "User B purchases Way+ with A's referral code",
+          "expected": "Success"
+        },
+        {
+          "action": "Login as A",
+          "expected": "Open referral stats → Count +1"
+        },
+        {
+          "action": "Open Wallet/WayBucks",
+          "expected": "Referral reward credited with transaction entry"
+        }
+      ],
+      "expected": "Referrer rewarded once per successful referral.",
+      "automationNote": "Not automated: needs a second account to complete a referred purchase."
+    },
+    {
+      "id": "c38038",
+      "name": "Verify Manage payment method for Way+ renewal",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38038",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "My Way+",
+          "expected": "Tap 'Payment method' → Current card shown masked"
+        },
+        {
+          "action": "Change to another saved card",
+          "expected": "Save → Success toast"
+        },
+        {
+          "action": "Reopen",
+          "expected": "New card shown as renewal card"
+        }
+      ],
+      "expected": "Renewal card can be updated.",
+      "automationNote": "Opens Pay Using on the active plan and checks My Payment Methods lists the saved card; nothing is changed.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Pay Using shows the card",
+          "action": "expectScreen",
+          "match": "^VISA-xxxx-\\d{4}$"
+        },
+        {
+          "name": "Open Pay Using",
+          "action": "tap",
+          "idMatch": "rl_payment_method$"
+        },
+        {
+          "name": "My Payment Methods",
+          "action": "expectScreen",
+          "text": "My Payment Methods",
+          "exact": true
+        },
+        {
+          "name": "Saved card listed",
+          "action": "expectScreen",
+          "match": "^XXXX XXXX XXXX \\d{4}$"
+        },
+        {
+          "name": "Add a card option",
+          "action": "expectScreen",
+          "text": "Add a Credit/Debit Card",
+          "exact": true
+        },
+        {
+          "name": "Back without changing",
+          "action": "back"
+        }
+      ]
+    },
+    {
+      "id": "c38039",
+      "name": "Verify cancelled-but-active membership displays end date and reactivate option",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38039",
+      "preconditions": "Logged-in user whose Way+ was cancelled (still within paid period)",
+      "manualSteps": [
+        {
+          "action": "Open My Way+",
+          "expected": "Status 'Cancels on <date>'"
+        },
+        {
+          "action": "Benefits still active until date"
+        },
+        {
+          "action": "Tap Reactivate",
+          "expected": "Auto-renew turns on; status Active"
+        }
+      ],
+      "expected": "Pending cancellation state shown correctly with reactivation.",
+      "automationNote": "Turns auto-renewal off, checks \"Ends in N days\" and ACTIVATE AUTO-RENEWAL on the plan list, then turns it back on (the case leaves it on).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Auto-Renewal switch is on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        },
+        {
+          "name": "Turn Auto-Renewal off",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "Step 1/2",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "Continue (first reason is preselected)",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Step 2/2",
+          "action": "expectScreen",
+          "text": "Step 2/2",
+          "exact": true
+        },
+        {
+          "name": "Yes, cancel my benefits",
+          "action": "tap",
+          "text": "Yes, cancel my benefits",
+          "exact": true
+        },
+        {
+          "name": "Plan now ends instead of renewing",
+          "action": "expectScreen",
+          "match": "^Ends in \\d+ days?$"
+        },
+        {
+          "name": "Switch is off",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": false
+        },
+        {
+          "name": "Back to the plan list",
+          "action": "back"
+        },
+        {
+          "name": "Reactivate option on the plan",
+          "action": "expectScreen",
+          "text": "ACTIVATE AUTO-RENEWAL",
+          "exact": true
+        },
+        {
+          "name": "Open the plan again",
+          "action": "tap",
+          "text": "Emerald",
+          "exact": true,
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Turn Auto-Renewal back on",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "\"Auto-Renewal Enabled\"",
+          "action": "expectScreen",
+          "text": "Auto-Renewal Enabled",
+          "exact": true
+        },
+        {
+          "name": "Okay",
+          "action": "tap",
+          "text": "Okay",
+          "exact": true
+        },
+        {
+          "name": "Renews again",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Switch is on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "c38041",
+      "name": "Verify subscriptions list shows Way+ and other active subscriptions",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38041",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Profile",
+          "expected": "Subscriptions → List loads"
+        },
+        {
+          "action": "Observe",
+          "expected": "Way+ entry with status, price, renewal date; other subscriptions (car wash, MT) listed"
+        },
+        {
+          "action": "Tap Way+",
+          "expected": "Details screen opens"
+        }
+      ],
+      "expected": "All subscriptions listed with correct metadata.",
+      "automationNote": "Account → Manage subscriptions lists Car Wash, Monthly Parking, Way+ and Mileage Tracker with a status each; Way+ opens its plans.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Car Wash row",
+          "action": "expectScreen",
+          "text": "Car Wash",
+          "exact": true
+        },
+        {
+          "name": "Monthly Parking row",
+          "action": "expectScreen",
+          "text": "Monthly Parking",
+          "exact": true
+        },
+        {
+          "name": "Way+ row",
+          "action": "expectScreen",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Mileage Tracker row",
+          "action": "expectScreen",
+          "text": "Mileage Tracker",
+          "exact": true
+        },
+        {
+          "name": "Rows have a status",
+          "action": "expectScreen",
+          "match": "^(No active plan|\\d+ active plans?)$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Plan with start date",
+          "action": "expectScreen",
+          "text": "Started",
+          "exact": true
+        },
+        {
+          "name": "Plan end date",
+          "action": "expectScreen",
+          "idMatch": "tv_end$"
+        }
+      ]
+    },
+    {
+      "id": "c38042",
+      "name": "Verify subscriptions list status tags and sorting",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38042",
+      "preconditions": "Logged-in user with active, cancelled and expired subscriptions",
+      "manualSteps": [
+        {
+          "action": "Open Subscriptions",
+          "expected": "Active items appear first"
+        },
+        {
+          "action": "Cancelled/expired items show correct tag and end dates"
+        },
+        {
+          "action": "Compare order with prod app",
+          "expected": "Same sorting"
+        }
+      ],
+      "expected": "Statuses and sorting match prod.",
+      "automationNote": "Way+ plan list shows a status line per plan (\"Auto renews in N days\"; a failed renewal shows the payment-failed message).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Active plan status",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Plan name",
+          "action": "expectScreen",
+          "idMatch": "tv_title$"
+        }
+      ]
+    },
+    {
+      "id": "c38046",
+      "name": "Verify all Way+ plans listed with correct names, price and benefits",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38046",
+      "preconditions": "Logged-in user without active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open Way+",
+          "expected": "Tap 'View plans' → All configured plans listed"
+        },
+        {
+          "action": "Each plan shows name, price, period, benefit bullets"
+        },
+        {
+          "action": "Compare with admin config",
+          "expected": "All match"
+        }
+      ],
+      "expected": "Plans list accurate to configuration.",
+      "automationNote": "Not automated: the plan list (all plans with price) is shown to non-members only; testuser77 is a member. Needs a non-member account."
+    },
+    {
+      "id": "c38050",
+      "name": "Verify auto-renewal toggle off and on",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38050",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "My Way+",
+          "expected": "Auto-renew toggle ON"
+        },
+        {
+          "action": "Turn OFF",
+          "expected": "Confirmation dialog → Confirm → Toggle OFF, msg 'Membership ends on <date>'"
+        },
+        {
+          "action": "Turn ON",
+          "expected": "Toggle ON, renewal date restored"
+        }
+      ],
+      "expected": "Auto-renew state persists and messaging correct.",
+      "automationNote": "Turns auto-renewal off (reason, then Yes) and back on, checking the switch and the renews/ends text each time. Leaves it on.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Auto-Renewal switch is on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        },
+        {
+          "name": "Turn Auto-Renewal off",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "Step 1/2",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "Continue (first reason is preselected)",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Step 2/2",
+          "action": "expectScreen",
+          "text": "Step 2/2",
+          "exact": true
+        },
+        {
+          "name": "Yes, cancel my benefits",
+          "action": "tap",
+          "text": "Yes, cancel my benefits",
+          "exact": true
+        },
+        {
+          "name": "Plan now ends instead of renewing",
+          "action": "expectScreen",
+          "match": "^Ends in \\d+ days?$"
+        },
+        {
+          "name": "Switch is off",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": false
+        },
+        {
+          "name": "Turn Auto-Renewal back on",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "\"Auto-Renewal Enabled\"",
+          "action": "expectScreen",
+          "text": "Auto-Renewal Enabled",
+          "exact": true
+        },
+        {
+          "name": "Okay",
+          "action": "tap",
+          "text": "Okay",
+          "exact": true
+        },
+        {
+          "name": "Renews again",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Switch is on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "c38051",
+      "name": "Verify successful auto-renewal charges card and extends membership",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38051",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android; renewal date reached (test data)",
+      "manualSteps": [
+        {
+          "action": "Trigger renewal job for user"
+        },
+        {
+          "action": "Open My Way+",
+          "expected": "New renewal date = old + period"
+        },
+        {
+          "action": "Check transactions/email",
+          "expected": "Renewal charge and receipt present"
+        }
+      ],
+      "expected": "Renewal charged once and dates extended.",
+      "automationNote": "Not automated: needs the renewal job to run on a plan due today."
+    },
+    {
+      "id": "c38052",
+      "name": "Verify failed renewal shows payment failure and update card prompt",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38052",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android; renewal card declined",
+      "manualSteps": [
+        {
+          "action": "Set renewal card to decline test card; trigger renewal"
+        },
+        {
+          "action": "Open My Way+",
+          "expected": "Banner 'Payment failed, update card'"
+        },
+        {
+          "action": "Update card",
+          "expected": "Retry → Membership active, new renewal date"
+        }
+      ],
+      "expected": "Failed renewal handled with recovery path.",
+      "automationNote": "testuser77 has an Emerald plan whose renewal failed: the list shows the payment-failed message and UPDATE PAYMENT.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Payment failed message",
+          "action": "expectScreen",
+          "text": "Auto renewal payment failed",
+          "exact": false
+        },
+        {
+          "name": "UPDATE PAYMENT button",
+          "action": "expectScreen",
+          "text": "UPDATE PAYMENT",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c38055",
+      "name": "Verify member can downgrade to lower plan effective next cycle",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38055",
+      "preconditions": "Logged-in member on higher-tier/annual plan",
+      "manualSteps": [
+        {
+          "action": "My Way+",
+          "expected": "Change plan → Select lower plan"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Message 'Change effective on <renewal date>'"
+        },
+        {
+          "action": "My Way+ shows current plan + 'Downgrading to X on <date>'"
+        }
+      ],
+      "expected": "Downgrade scheduled, current benefits retained till period end.",
+      "automationNote": "Blocked on Android: the Way+ plan detail has only Auto-Renewal and Pay Using, no downgrade option. Check with product/design."
+    },
+    {
+      "id": "c38056",
+      "name": "Verify pending downgrade can be cancelled",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38056",
+      "preconditions": "Member with scheduled downgrade",
+      "manualSteps": [
+        {
+          "action": "My Way+",
+          "expected": "Tap 'Cancel plan change'"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Scheduled downgrade removed"
+        },
+        {
+          "action": "Renewal plan shows original plan"
+        }
+      ],
+      "expected": "Pending downgrade reversible.",
+      "automationNote": "Blocked on Android: no downgrade option on the Way+ plan detail."
+    },
+    {
+      "id": "c38057",
+      "name": "Verify downgrade applied at renewal with lower price charged",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38057",
+      "preconditions": "Member with scheduled downgrade; renewal date reached",
+      "manualSteps": [
+        {
+          "action": "Trigger renewal"
+        },
+        {
+          "action": "My Way+",
+          "expected": "Plan = lower plan"
+        },
+        {
+          "action": "Transactions",
+          "expected": "Charged lower plan price"
+        }
+      ],
+      "expected": "Correct plan and price at renewal.",
+      "automationNote": "Blocked on Android: no downgrade option; also needs the renewal job."
+    },
+    {
+      "id": "c38060",
+      "name": "Verify cancel flow shows reasons list and requires selection",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38060",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "My Way+",
+          "expected": "Cancel membership → Reasons screen with radio options"
+        },
+        {
+          "action": "Tap Continue without reason",
+          "expected": "Disabled or error 'Select a reason'"
+        },
+        {
+          "action": "Select reason",
+          "expected": "Continue enabled"
+        }
+      ],
+      "expected": "Reason selection mandatory.",
+      "automationNote": "Turning auto-renewal off asks for a reason (4 listed, one preselected); backs out with \"No, keep auto-renewal on\".",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Turn Auto-Renewal off",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "\"Cancel Auto-Renewal?\"",
+          "action": "expectScreen",
+          "text": "Cancel Auto-Renewal?",
+          "exact": true
+        },
+        {
+          "name": "Step 1/2",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "\"Select Reason for Cancellation\"",
+          "action": "expectScreen",
+          "text": "Select Reason for Cancellation",
+          "exact": true
+        },
+        {
+          "name": "Reason: Plan is very expensive",
+          "action": "expectScreen",
+          "text": "Plan is very expensive",
+          "exact": true
+        },
+        {
+          "name": "Reason: unable to redeem parking",
+          "action": "expectScreen",
+          "text": "Am unable to redeem parking benefits",
+          "exact": true
+        },
+        {
+          "name": "Reason: unable to redeem car wash",
+          "action": "expectScreen",
+          "text": "Am unable to redeem car wash benefits",
+          "exact": true
+        },
+        {
+          "name": "Reason: Other",
+          "action": "expectScreen",
+          "text": "Other",
+          "exact": true
+        },
+        {
+          "name": "A reason is selected",
+          "action": "expectScreen",
+          "idMatch": "radio_button_\\d$",
+          "checked": true
+        },
+        {
+          "name": "Continue",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Step 2/2",
+          "action": "expectScreen",
+          "text": "Step 2/2",
+          "exact": true
+        },
+        {
+          "name": "Back out: No, keep auto-renewal on",
+          "action": "tap",
+          "text": "No, keep auto-renewal on",
+          "exact": true
+        },
+        {
+          "name": "Still renews",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Switch still on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "c38061",
+      "name": "Verify 'Other' reason requires free-text input",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38061",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Select 'Other'",
+          "expected": "Text box appears"
+        },
+        {
+          "action": "Leave empty",
+          "expected": "Continue disabled/error"
+        },
+        {
+          "action": "Enter text",
+          "expected": "Continue enabled"
+        }
+      ],
+      "expected": "Other reason requires comment.",
+      "automationNote": "\"Other\" shows a reason box; Continue with it empty stays on step 1 with \"Enter cancellation reason to proceed\".",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Turn Auto-Renewal off",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "\"Cancel Auto-Renewal?\"",
+          "action": "expectScreen",
+          "text": "Cancel Auto-Renewal?",
+          "exact": true
+        },
+        {
+          "name": "Step 1/2",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "Other",
+          "action": "tap",
+          "text": "Other",
+          "exact": true
+        },
+        {
+          "name": "Reason box shown",
+          "action": "expectScreen",
+          "text": "Enter cancellation reason",
+          "exact": true
+        },
+        {
+          "name": "Continue with no text",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Error shown",
+          "action": "expectScreen",
+          "text": "Enter cancellation reason to proceed",
+          "exact": true
+        },
+        {
+          "name": "Still on step 1",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "Close the keyboard",
+          "action": "back"
+        },
+        {
+          "name": "Back out of step 1",
+          "action": "back"
+        },
+        {
+          "name": "Still renews",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Switch still on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "c38062",
+      "name": "Verify cancel screen shows $ amount given up / savings lost",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38062",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android; with savings history",
+      "manualSteps": [
+        {
+          "action": "Proceed to cancel confirmation",
+          "expected": "'$X in savings you'll give up' shown"
+        },
+        {
+          "action": "Compare X with My Way+ savings/benefit values",
+          "expected": "Matches"
+        },
+        {
+          "action": "Compare with prod for same data",
+          "expected": "Same calculation"
+        }
+      ],
+      "expected": "Given-up amount accurate and prod-consistent.",
+      "automationNote": "Not automated yet: step 2/2 of turning auto-renewal off says benefits end after the billing cycle but shows no $ amount. Compare with the staging app/design before calling it a bug."
+    },
+    {
+      "id": "c38063",
+      "name": "Verify successful cancellation updates status and sends email",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38063",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Confirm cancellation",
+          "expected": "Success screen"
+        },
+        {
+          "action": "My Way+",
+          "expected": "'Cancels on <period end>' or Cancelled per policy"
+        },
+        {
+          "action": "Check email",
+          "expected": "Cancellation email received"
+        }
+      ],
+      "expected": "Cancellation recorded, user notified.",
+      "automationNote": "Partly covered by C38050 (status changes to \"Ends in N days\"); the email part needs the yopmail inbox."
+    },
+    {
+      "id": "c38064",
+      "name": "Verify user can abort cancellation with 'Keep membership'",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38064",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Start cancel flow",
+          "expected": "On confirmation tap 'Keep my membership'"
+        },
+        {
+          "action": "Returned to My Way+",
+          "expected": "Status Active, auto-renew ON"
+        }
+      ],
+      "expected": "Abort leaves membership unchanged.",
+      "automationNote": "Goes to step 2/2 of turning auto-renewal off and taps \"No, keep auto-renewal on\": nothing changes.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Scroll to My Way (slow, no fling)",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            1000
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Let the list stop",
+          "action": "wait",
+          "ms": 800
+        },
+        {
+          "name": "Manage subscriptions",
+          "action": "tap",
+          "text": "Manage subscriptions",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Manage memberships shown",
+          "action": "expectScreen",
+          "text": "Manage memberships",
+          "exact": true
+        },
+        {
+          "name": "Way+ row shows a plan count",
+          "action": "expectScreen",
+          "match": "^\\d+ active plans?$"
+        },
+        {
+          "name": "Way+",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Open the active plan (the newest)",
+          "action": "tap",
+          "idMatch": "tv_title$",
+          "index": -1
+        },
+        {
+          "name": "Plan detail shown",
+          "action": "expectScreen",
+          "text": "Auto-Renewal",
+          "exact": true
+        },
+        {
+          "name": "Turn Auto-Renewal off",
+          "action": "tap",
+          "idMatch": "switch_auto_renew$"
+        },
+        {
+          "name": "\"Cancel Auto-Renewal?\"",
+          "action": "expectScreen",
+          "text": "Cancel Auto-Renewal?",
+          "exact": true
+        },
+        {
+          "name": "Step 1/2",
+          "action": "expectScreen",
+          "text": "Step 1/2",
+          "exact": true
+        },
+        {
+          "name": "Continue",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Are you sure?",
+          "action": "expectScreen",
+          "text": "Are you sure, you want to Cancel auto renewal?",
+          "exact": true
+        },
+        {
+          "name": "Back out: No, keep auto-renewal on",
+          "action": "tap",
+          "text": "No, keep auto-renewal on",
+          "exact": true
+        },
+        {
+          "name": "Still renews",
+          "action": "expectScreen",
+          "match": "^Auto renews in \\d+ days?$"
+        },
+        {
+          "name": "Switch still on",
+          "action": "expectScreen",
+          "idMatch": "switch_auto_renew$",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "c38066",
+      "name": "Verify cancellation within refund window processes refund per policy",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38066",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android purchased today",
+      "manualSteps": [
+        {
+          "action": "Cancel same day",
+          "expected": "Refund message shown (if policy applies)"
+        },
+        {
+          "action": "Check transactions",
+          "expected": "Refund entry"
+        },
+        {
+          "action": "Status",
+          "expected": "Cancelled immediately"
+        }
+      ],
+      "expected": "Refund and status follow policy.",
+      "automationNote": "Not automated: Android has no Cancel membership action (only auto-renewal off, which ends at period end, no refund)."
+    },
+    {
+      "id": "c38071",
+      "name": "Verify membership count updates after new purchase and after cancellation",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38071",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Note count N",
+          "expected": "Purchase car wash membership → Count N+1"
+        },
+        {
+          "action": "Cancel one (immediate)",
+          "expected": "Count decreases accordingly after refresh"
+        }
+      ],
+      "expected": "Count updates dynamically.",
+      "automationNote": "Not automated: needs a purchase and a cancellation. Observed: the Way+ hub says 7 Active Memberships while Manage subscriptions says \"1 active plan\" for Way+ (6 are secondary Jasper plans). Check which count is intended."
+    },
+    {
+      "id": "c38075",
+      "name": "Verify perk detail and claim/redeem action",
+      "type": "app",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wayplus",
+        "membership",
+        "automated"
+      ],
+      "testCaseId": "C38075",
+      "preconditions": "Logged-in user with active Way+ membership, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Tap a perk",
+          "expected": "Detail with terms, code/link"
+        },
+        {
+          "action": "Tap Claim/Copy code",
+          "expected": "Code copied or external link opens in browser"
+        }
+      ],
+      "expected": "Perk can be claimed.",
+      "automationNote": "Way+ tile → member plan page: headline perks and ALL BENEFITS with each benefit and its detail line.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Way+ tile",
+          "action": "tap",
+          "text": "Way+",
+          "exact": true
+        },
+        {
+          "name": "Plan dates",
+          "action": "expectScreen",
+          "match": "^\\d\\d [A-Z][a-z]{2}, \\d{4} - \\d\\d [A-Z][a-z]{2}, \\d{4}$"
+        },
+        {
+          "name": "Roadside Assistance perk",
+          "action": "expectScreen",
+          "text": "Roadside Assistance",
+          "exact": true
+        },
+        {
+          "name": "Gas Cashback perk",
+          "action": "expectScreen",
+          "text": "Gas Cashback",
+          "exact": true
+        },
+        {
+          "name": "ALL BENEFITS",
+          "action": "expectScreen",
+          "text": "ALL BENEFITS",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "A benefit detail line",
+          "action": "expectScreen",
+          "text": "Save up to 25¢ per gallon",
+          "exact": true,
+          "scroll": 1
+        }
+      ]
+    },
+    {
+      "id": "c38080",
+      "name": "Gap Check: Does cancellation take effect immediately or at period end, and are refunds issued for partial periods?",
+      "type": "manual",
+      "section": "Way+ membership & perks",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38080",
+      "preconditions": "N/A - product/dev confirmation",
+      "manualSteps": [
+        {
+          "action": "Confirm policy with product",
+          "expected": "Outcome confirmed and noted in test notes"
+        },
+        {
+          "action": "Validate prod behaviour for same scenario",
+          "expected": "Outcome confirmed and noted in test notes"
+        }
+      ],
+      "expected": "Cancellation timing and refund policy confirmed.",
+      "automationNote": "Answered on Android: turning auto-renewal off says benefits end after the current billing cycle (\"Ends in N days\"); there is no immediate cancel or refund in the app."
+    }
+  ]
+}

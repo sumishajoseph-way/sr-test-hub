@@ -1,0 +1,31 @@
+{
+  "_note": "Headers each platform sends. Align ios/android with what app-ios / app-android actually send (check a real request in Charles/Proxyman) before trusting app-specific results.",
+  "web": {
+    "label": "Web",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 sr-test-hub",
+      "Accept": "application/json, text/plain, */*"
+    }
+  },
+  "ios": {
+    "label": "iOS app",
+    "headers": {
+      "User-Agent": "Way/iOS (iPhone; iOS 18.0) sr-test-hub",
+      "Accept": "application/json",
+      "source": "App",
+      "platform": "ios"
+    }
+  },
+  "android": {
+    "label": "Android app",
+    "_source": "copied from the dev.way.com app 93.0.1 (OkHttp log, 7 Dec 2026); Authorization and user-agent-uuid left out",
+    "headers": {
+      "User-Agent": "Way_Android/93.0.1",
+      "User-Agent-App": "Android App",
+      "User-Agent-DeviceType": "Android",
+      "User-Agent-App-Version": "93.0.1",
+      "User-Agent-OS-Version": "35",
+      "Accept": "application/json"
+    }
+  }
+}

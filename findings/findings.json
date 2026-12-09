@@ -1,0 +1,395 @@
+{
+  "about": "Results and findings from automating the manual cases on the Android app (dev.way.com build) against newdev. 'trial' = run on the phone with scratch tooling before the hub run; paying steps were not run.",
+  "entries": [
+    {
+      "testCaseId": "C37839",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Checkout holds one item at a time (singleItemCheckout): adding listing B replaces listing A; no duplicates."
+    },
+    {
+      "testCaseId": "C37844",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Price lines show without expanding; taxes and fees are one line ('Taxes and Fees')."
+    },
+    {
+      "testCaseId": "C37847",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Changing check-out on checkout re-quotes (POST cart, GET cart/checkout). Times Square lot charged $34 for both 3 h and 5 h, so the total did not rise (flat rate)."
+    },
+    {
+      "testCaseId": "C37896",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Only one saved card on testuser77 (test Visa 4242), so 2+ cards not covered. The app shows no card expiry date."
+    },
+    {
+      "testCaseId": "C37897",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": ""
+    },
+    {
+      "testCaseId": "C37367",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Pins show the rounded monthly total (e.g. $386) without '/mo'."
+    },
+    {
+      "testCaseId": "C37377",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Plans are parking types (Covered Valet $375, + SUV $475, Self Park + Exotic $875), not '24/7' / 'Weekdays'."
+    },
+    {
+      "testCaseId": "C37378",
+      "result": "Pass (finding)",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "First month NOT prorated: a Dec 08 start ends Dec 31 ('reservation will conclude at the end of the month') but is charged the full plan price ($375 + $10 fees). Confirm the rule with product (C37420)."
+    },
+    {
+      "testCaseId": "C37382",
+      "result": "Pass up to payment (pay step not run)",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Monthly checkout has no vehicle section, terms checkbox, recurring amount or next billing date. My Orders check blocked: Orders tab asks testuser77 for a phone number first; closing it goes back to Home."
+    },
+    {
+      "testCaseId": "C37420",
+      "result": "Open question",
+      "when": "2026-12-08 · newdev",
+      "finding": "Observed: Dec 08 start charged the full month and ends Dec 31 (no proration). Needs product confirmation."
+    },
+    {
+      "testCaseId": "C37393",
+      "result": "Blocked",
+      "when": "2026-12-08 · newdev",
+      "finding": "Orders tab asks for a phone number first (closing goes to Home); testuser77 has no active subscription."
+    },
+    {
+      "testCaseId": "C37368",
+      "result": "Blocked",
+      "when": "2026-12-08 · newdev",
+      "finding": "Android Filter has no Sort option (same as Airport C37234, Hourly C37321)."
+    },
+    {
+      "testCaseId": "C37253",
+      "result": "Pass",
+      "when": "earlier trial · newdev",
+      "finding": "Tapping 'Total' on the card opens the Price Breakdown (not details). Pricing calendar shows $41.50/day while the breakdown uses $33.00/day. Opening a lot from a card shows a different parking type than the card (Covered Valet $1,294.20 card → details Covered Self Park $1,273.45)."
+    },
+    {
+      "testCaseId": "C37286",
+      "result": "Pass",
+      "when": "earlier trial · newdev",
+      "finding": "Promo field is under Payment Method → 'I have a promo code'. Error copy is 'Oh no! This promo code does not exist' (case expected 'Invalid promo code'). Expired-code part needs a known expired code."
+    },
+    {
+      "testCaseId": "C37234",
+      "result": "Blocked",
+      "when": "2026-12-08 · newdev",
+      "finding": "Android Filter has no Sort option."
+    },
+    {
+      "testCaseId": "C37321",
+      "result": "Blocked",
+      "when": "2026-12-08 · newdev",
+      "finding": "Android Filter has no Sort option."
+    },
+    {
+      "testCaseId": "C37333",
+      "result": "Pass",
+      "when": "earlier trial · newdev",
+      "finding": "Flat-rate lot: moving check-out 1 h later re-prices (details call) but the price can stay the same."
+    },
+    {
+      "testCaseId": "C37501",
+      "result": "Pass up to payment (pay step not run)",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Port of Miami lots need a minimum 3-day stay (a 1-day search opens the lot with 'Sorry! Minimum 3 days booking required for this parking lot'). The case books 3 days. Checkout shows the lot, dates, lines adding up and the saved card."
+    },
+    {
+      "testCaseId": "C37442",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Event lot page (MSG, Knicks Dec 10, 315 West 33rd Street) lists parking types by name (Covered Valet, Covered Valet + SUV) with rate line and price, plus the parking window text."
+    },
+    {
+      "testCaseId": "C37443",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Picking the last tier: checkout Subtotal equals the Subtotal the lot page showed for that tier."
+    },
+    {
+      "testCaseId": "C37458",
+      "result": "Pass (up to pay)",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Event checkout shows event, venue, check-in/out, tier, Way+ discount, taxes, total, XXX-4242 and vehicle; lines add up. Pay step not run."
+    },
+    {
+      "testCaseId": "C37462",
+      "result": "Fail (test)",
+      "when": "2026-12-08 trial · newdev / 2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Trial: Total Payable is below the fold on event checkout (test fixed with a scroll). Hub run: the Parking tap landed while Home was loading (test fixed with a wait). Not re-run."
+    },
+    {
+      "testCaseId": "C38105",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "testuser77 gets Mileage Tracker through Way+ Emerald; MT menu shows the membership, no plan/trial/subscribe offer."
+    },
+    {
+      "testCaseId": "C38088",
+      "result": "Question",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Account page shows a \"Mileage Tracker 30-Day Free Trial · Unlock now\" profile-completion reward to testuser77, who already has MT through Way+ Emerald. Product to confirm whether that offer should show to members."
+    },
+    {
+      "testCaseId": "C37139",
+      "result": "Fail (app)",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Hourly search: type LAX, back closes the keyboard, the next back does nothing (overlay stays with LAX); a third back closes it. Seen twice."
+    },
+    {
+      "testCaseId": "C38061",
+      "result": "Fail (app)",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Way+ cancel step 1/2 with Other selected: back closes the keyboard, the next back does nothing and the dialog stays. Same swallowed-back pattern as C37139. Auto-renew was not changed (no reason entered, nothing confirmed)."
+    },
+    {
+      "testCaseId": "C38180",
+      "result": "Pass",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Account shows profile name, email and Edit Profile (after a test timing fix)."
+    },
+    {
+      "testCaseId": "C38289",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "No Vendor entry anywhere on the Account page for a consumer account."
+    },
+    {
+      "testCaseId": "C37605",
+      "result": "Pass (paid)",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Car wash Dallas checkout paid with the saved test Visa 4242: cart/checkout 201. One dev order placed."
+    },
+    {
+      "testCaseId": "C38129",
+      "result": "Pass (paid)",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Wallet case checkout paid with the saved test Visa 4242: cart/checkout 201. One dev order placed."
+    },
+    {
+      "testCaseId": "C37613",
+      "result": "Pass",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Car wash checkout shows the Way+ discount and lines add up."
+    },
+    {
+      "testCaseId": "C37856",
+      "result": "Pass",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Flat promo applied (-$5.00), total went down."
+    },
+    {
+      "testCaseId": "C37858",
+      "result": "Pass",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Expired promo shows the expired message."
+    },
+    {
+      "testCaseId": "C37859",
+      "result": "Fail (environment)",
+      "when": "2026-12-08 hub run 20261208-130630-vgn4 · newdev",
+      "finding": "Another app (call / notification shade) was in front of the Way app at step 11. Not re-run."
+    },
+    {
+      "testCaseId": "C37205",
+      "result": "Blocked",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Hourly result cards have no favourite/heart icon on Android."
+    },
+    {
+      "testCaseId": "C37448",
+      "result": "Blocked",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Event results have no Sort or Filter control on Android."
+    },
+    {
+      "testCaseId": "C37460",
+      "result": "Blocked",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "No quantity/passes control on the event lot page or checkout."
+    },
+    {
+      "testCaseId": "EV (14)",
+      "result": "Not on Android",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "EV is find charger → details → Claim Cashback; no in-app charging session."
+    },
+    {
+      "testCaseId": "Auto Repair (7)",
+      "result": "Not on phone lane",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Auto Repair is a WebView uiautomator cannot read; automate on the web lane."
+    },
+    {
+      "testCaseId": "Scan & Pay (13)",
+      "result": "Not automated",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Starts only from a camera scan of a zone QR (camera permission not granted). Note: hourly search has a \"Zone Number\" tab that may allow entry without a QR; to explore."
+    },
+    {
+      "testCaseId": "My Orders",
+      "result": "Unblocked",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "A fictional test phone (SR_TEST_PHONE, 555-01xx) was added to testuser77 with the static test OTP, at the user's request. Promotions texts left unchecked. Orders tab now shows Ongoing & upcoming / Past / Membership."
+    },
+    {
+      "testCaseId": "C37929",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Past tab lists cancelled orders (\"Canceled on\"); order page shows Canceled, CANCELLED stamp, Refund processed."
+    },
+    {
+      "testCaseId": "C37935",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Upcoming order page shows #ORD number, check-in/out, Edit/Extend, plate, directions, summary and payment info."
+    },
+    {
+      "testCaseId": "C37936",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Order Summary lines add up to Total (no promo line on current orders)."
+    },
+    {
+      "testCaseId": "C37963",
+      "result": "Pass",
+      "when": "2026-12-08 trial · newdev",
+      "finding": "Past/cancelled order has no Cancel order action; the in-progress order also had none, the upcoming one does."
+    },
+    {
+      "testCaseId": "C37957",
+      "result": "Pass",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "Cancelled #ORD42352319 (9142 S Sepulveda Blvd Parking, Dec 29, $154.50, test card) at the user's request: Cancel order → Are you sure? → reasons → \"My travel plans have changed\" → retention offer (Update My Parking / Cancel Anyway) → refund to original payment method → \"Your refund is on its way\" ($154.50, 5-7 business days). Order now under Past as Canceled."
+    },
+    {
+      "testCaseId": "C37957 (API)",
+      "result": "Bug (API)",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "During the cancel the app called PUT /ms-orders/v1/users/orders/ORD42352319/google-pass → 404 (trace 4a00f411-e6b4-41e7-9390-dc284e6d1b9a). The cancel itself succeeded; the Google Wallet pass update endpoint is missing or not routed on newdev."
+    },
+    {
+      "testCaseId": "C37959",
+      "result": "Pass",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "Something else → Others with the reason box empty: Continue stays disabled (greyed), so an empty Other reason cannot be submitted."
+    },
+    {
+      "testCaseId": "C37958",
+      "result": "Recorded",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "Reasons on Android: My travel plans have changed · Personal emergency · I entered the wrong date or time · I found a better lot · Issues with the lot · Something else (→ Forgot to apply promo code · Duplicate booking · Technical issue with my booking · QR code not working · Others). Prod comparison still to do."
+    },
+    {
+      "testCaseId": "C37962",
+      "result": "Recorded",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "Refund on cancelling the Dec 29 order was the full $154.50 (subtotal $150.00 + taxes and fees $4.50): no fee withheld. Compare with prod policy."
+    },
+    {
+      "testCaseId": "Order page",
+      "result": "Note",
+      "when": "2026-12-08 new device (Galaxy A33) · newdev",
+      "finding": "Opening an order shows a Way \"Enable location access\" sheet (needed to check in); cases tap Not Now."
+    },
+    {
+      "testCaseId": "C37929, C37935, C37936, C37963",
+      "result": "Blocked",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Home shows \"Add your phone number for order info and updates\" again, so My Orders never opened. A phone was added and verified with OTP earlier today, so either it was not saved on the account or the app asks again on a new device. Unsure: check the user phone on testuser77 (read-only) before changing the cases. Possible case fix: close the sheet (X) when it appears."
+    },
+    {
+      "testCaseId": "C37458",
+      "result": "Blocked",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Checkout opened \"Enter 4-digit code sent to +1 ••••••0123\" (phone verification before booking), so no checkout call was made and nothing was paid. Same root as the add-phone sheet: the account phone is treated as unverified. The cases could enter the Way OTP (SR_TEST_OTP) on this Way screen, but first decide whether the phone should already be verified."
+    },
+    {
+      "testCaseId": "C37253",
+      "result": "Fail (test)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "A first-run coach mark (\"Scroll horizontally to browse parking lots\") covered the results on the new device, so the card total could not be read. Suggested case fix: an optional tap to dismiss the coach mark after results load. Not applied: not reproduced."
+    },
+    {
+      "testCaseId": "C37897, C37505",
+      "result": "Fail (test)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Check-in was Dec 30 / Dec 28, and the check-out calendar opened on JANUARY 2027 (on the default check-out, check-in + 7 days), so day 31 of December was not on the page (Jan 31 is below the maxY 1350 band). bookingSlot() in src/redact.js can pick a check-in within 7 days of month end. Suggested fix: cap the in-month range so check-in + 7 stays in the same month, or press the previous-month arrow when the calendar has moved. Product question: should the check-out calendar open on the check-in month?"
+    },
+    {
+      "testCaseId": "C37844",
+      "result": "Fail (test)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "The checkout breakdown was correct ($33.00 + $4.95 = Total Payable $37.95, bottom bar Payable $37.95). The \"Payable matches\" step reads the bottom bar in a fixed band y 2030–2112 tuned for the old phone; on the Galaxy A33 the amount sits about y 2130. Suggested fix: widen the band (e.g. 1950–2250) or read the amount near \"Payable\". Not applied: not reproduced."
+    },
+    {
+      "testCaseId": "C37280",
+      "result": "Fail (data)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Server refused the booking: POST /ms-orders/v1/public/cart/checkout 400 \"You already have an active booking for this slot during the selected time period\" (trace 01c549bd-101b-4a65-80ec-c6f19afa29b6). The random slot overlapped an earlier test booking of testuser77. Correct server behaviour; nothing was paid."
+    },
+    {
+      "testCaseId": "C37462",
+      "result": "Fail (data)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Promo NEXT5 was rejected on the event lot checkout (\"Promo code is not valid\", POST /ms-orders/v1/public/cart/discount 400). Either the code is not valid for event lots on newdev or it has expired. Needs a promo code that is valid for events (an SR_TEST_* value), not a case change."
+    },
+    {
+      "testCaseId": "C38129, C38131",
+      "result": "Blocked (data)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "\"Use Way Wallet balance\" is not offered on results: the account Cash Balance is $0.00 on Home. These cases need wallet balance on testuser77."
+    },
+    {
+      "testCaseId": "C37377",
+      "result": "Fail (unsure)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "On the monthly lot detail page there was no second plan to pick, only amenities, About space and Book Now ($385.00 total). The lot may offer a single monthly plan, or the plan options were still loading (parts of the page were blurred). Needs a lot with more than one plan, or a wait before the tap."
+    },
+    {
+      "testCaseId": "C38015",
+      "result": "Fail (unsure)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Way+ Account Hub lists many \"Way+ Jasper\" secondary plans (active till Jan 12–26 2027), pushing the page so \"ALL BENEFITS\" was not seen. These look like Jasper purchases from earlier test runs. Related to the case itself (active member cannot buy Way+ again): check whether buying more secondary Jasper plans is allowed."
+    },
+    {
+      "testCaseId": "C38061",
+      "result": "Pass (core) / Fail (last step)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "Choosing \"Other\" with an empty reason shows \"Enter cancellation reason to proceed\" and Continue stays disabled: the case intent passed. The last step (back to \"Auto renews in N days\") failed because back was swallowed, the same as the earlier swallowed-back finding. Auto-renew was not changed."
+    },
+    {
+      "testCaseId": "C37139",
+      "result": "Fail (app, known)",
+      "when": "2026-12-08 full run 20261208-142055-cwh2 · new device (Galaxy A33) · newdev",
+      "finding": "The search overlay stayed open after back, back: the same swallowed-back behaviour already recorded."
+    },
+    {
+      "testCaseId": "C37929, C37935, C37936, C37963, C37458 (phone)",
+      "result": "Root cause (likely, unproven)",
+      "when": "2026-12-08 phone check after run 20261208-142055-cwh2 · newdev (dev DB read-only, Loki)",
+      "finding": "testuser77 (user 12119089) phone row in WAY_IDENTITY.tbl_user_contact (ends 0123) has UCO_IsVerified = No (version 6). Every OTP entry (Dec 4, 5, 7, 8 07:32, 8 13:19) left a verification row with UVN_VerifiedStatus = Yes, but the contact never stays verified; at 13:19:04 all earlier verifications were set Deleted (the number-changed branch). So the app keeps showing Add Phone and asks for the code at checkout. Code: ms-user UserSignupRepository.UPDATE_DEFAULT_PHONE (called from SignupProfileServiceImpl when replaceDefaultPhone) always sets UCO_IsVerified = No and deletes verifications, while legacy-style ms-auth OtpDaoImpl.upsertUserContact keeps an unchanged verified number verified. Also PROD_WAY_DB.tbl_user_contact has no rows for this user, and ms-orders reads the phone from PROD_WAY_DB. Needs a backend owner to confirm which write resets it."
+    },
+    {
+      "testCaseId": "Shared test account",
+      "result": "Note",
+      "when": "2026-12-08 phone check after run 20261208-142055-cwh2 · newdev (dev DB read-only, Loki)",
+      "finding": "Another client used testuser77 during the run: order ORD42352591 ($154.50, hourly lot vls 6438926, Dec 17 2–4 PM, Stripe charge) was checked out at 14:21:28 UTC, Loki trace e7d1d2c4b3b5be64e650aad1c016cd4d. The hub made no such call. The phone row was touched at 14:21:25 in the same window. Shared use of testuser77 can change the phone, wallet and Way+ state under the cases."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "newdev":  { "label": "newdev (rewrite dev)", "baseUrl": "https://newdev.way.com",  "kind": "rewrite", "allowWrites": true, "androidApp": "dev.way.com", "dbEnv": "dev" },
+  "newqa":   { "label": "newqa (rewrite)",      "baseUrl": "https://newqa.way.com",   "kind": "rewrite", "allowWrites": true, "androidApp": "dev.way.com" },
+  "newstg":  { "label": "newstg (rewrite stg)", "baseUrl": "https://newstg.way.com",  "kind": "rewrite", "allowWrites": true },
+  "staging": { "label": "staging (legacy)",     "baseUrl": "https://staging.way.com", "kind": "legacy",  "allowWrites": true, "androidApp": "staging.way.com" },
+  "prod":    { "label": "prod (legacy, read-only)", "baseUrl": "https://www.way.com", "kind": "legacy",  "allowWrites": false, "anonymousOnly": true }
+}

@@ -1,0 +1,168 @@
+{
+  "suite": "gas-and-cashback-offers",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37695",
+      "name": "Verify cashback amount on claim equals listed offer (Prod parity)",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37695",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has at least one card linked to Upside",
+      "manualSteps": [
+        {
+          "action": "Note �/gal on prod for station",
+          "expected": "Value recorded"
+        },
+        {
+          "action": "Claim on rewrite",
+          "expected": "Claimed offer shows same �/gal and terms"
+        }
+      ],
+      "expected": "Claimed cashback matches displayed and prod offer.",
+      "automationNote": "Not automated: prod comparison of the ¢/gal for a station."
+    },
+    {
+      "id": "c37700",
+      "name": "Verify cashback pending after transaction",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37700",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has at least one card linked to Upside; checked in and paid with linked card",
+      "manualSteps": [
+        {
+          "action": "Complete fuel purchase with linked card (QA test transaction)",
+          "expected": "Transaction posted"
+        },
+        {
+          "action": "Open Gas cashback history",
+          "expected": "Entry 'Pending' with gallons and expected cashback"
+        }
+      ],
+      "expected": "Pending cashback entry created.",
+      "automationNote": "Not automated: needs a real fuel purchase with a linked card."
+    },
+    {
+      "id": "c37702",
+      "name": "Verify adding a card for Upside linking",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37702",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Open Gas",
+          "expected": "Linked cards → Add card → Card form shown"
+        },
+        {
+          "action": "Enter valid Visa/Mastercard test card and submit",
+          "expected": "Card listed as linked (brand + last 4)"
+        }
+      ],
+      "expected": "Card linked successfully.",
+      "automationNote": "Not automated: links a card with Upside; Claude never types card numbers."
+    },
+    {
+      "id": "c37709",
+      "name": "Verify card number is masked and never fully displayed",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37709",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); user has at least one card linked to Upside",
+      "manualSteps": [
+        {
+          "action": "Open Linked cards",
+          "expected": "Only brand and last 4 shown"
+        },
+        {
+          "action": "Check app logs/screenshots in QA build",
+          "expected": "No full PAN or CVV logged"
+        }
+      ],
+      "expected": "Card data masked (PCI/SOC2 requirement).",
+      "automationNote": "Not automated: testuser77 has no linked gas cards (Gas opens the \"Start Saving\" intro); linking one needs card entry, which Claude does not do."
+    },
+    {
+      "id": "c37714",
+      "name": "Verify approved gas receipt credits cashback",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37714",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); receipt approved",
+      "manualSteps": [
+        {
+          "action": "Approve in admin",
+          "expected": "Receipt status Approved with amount"
+        },
+        {
+          "action": "Open Way Wallet",
+          "expected": "Cashback credited"
+        }
+      ],
+      "expected": "Cashback credited to wallet.",
+      "automationNote": "Not automated: needs a receipt approved in admin."
+    },
+    {
+      "id": "c37716",
+      "name": "Gap Check: Can a gas receipt be uploaded for a transaction already earning Upside card-linked cashback (double dipping)?",
+      "type": "manual",
+      "section": "Gas & cashback offers",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37716",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Earn Upside cashback for a transaction, then upload its receipt",
+          "expected": "Observe outcome on rewrite"
+        },
+        {
+          "action": "Compare to prod and confirm rule with product",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Double-cashback rule confirmed.",
+      "automationNote": "Gap check for product/dev; needs an Upside-earning transaction."
+    }
+  ]
+}

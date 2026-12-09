@@ -1,0 +1,1372 @@
+{
+  "suite": "my-orders-and-post-purchase",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37929",
+      "name": "Verify cancelled orders appear with Cancelled status",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated"
+      ],
+      "testCaseId": "C37929",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; cancelled order exists",
+      "manualSteps": [
+        {
+          "action": "Open My Orders",
+          "expected": "Cancelled order shown in Past (or Cancelled section per prod) with 'Cancelled' badge"
+        }
+      ],
+      "expected": "Cancelled orders are labelled and placed as in prod.",
+      "automationNote": "Orders → Past: cancelled orders are listed with \"Canceled on <date>\"; the order page shows status Canceled, a CANCELLED stamp and \"Refund processed\".",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Past tab",
+          "action": "tap",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "A cancelled order listed",
+          "action": "expectScreen",
+          "text": "Canceled on",
+          "exact": true
+        },
+        {
+          "name": "Open it (tap the card)",
+          "action": "tap",
+          "text": "Canceled on",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "Status Canceled",
+          "action": "expectScreen",
+          "text": "Canceled",
+          "exact": true
+        },
+        {
+          "name": "CANCELLED stamp",
+          "action": "expectScreen",
+          "desc": "CANCELLED"
+        },
+        {
+          "name": "Refund line",
+          "action": "expectScreen",
+          "text": "Refund processed",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c37935",
+      "name": "Verify order summary shows full booking details",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated"
+      ],
+      "testCaseId": "C37935",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming airport order",
+      "manualSteps": [
+        {
+          "action": "Tap an upcoming order",
+          "expected": "Summary opens"
+        },
+        {
+          "action": "Check sections",
+          "expected": "Booking ID, listing name/address, map/directions, dates/times, vehicle, contact, payment breakdown (base, taxes, fees, discounts, total), payment method last 4, parking instructions, barcode/QR"
+        }
+      ],
+      "expected": "Order summary is complete and matches confirmation email.",
+      "automationNote": "Orders → first upcoming order: lot name, status, confirmation number (#ORD…), check-in/out, Edit/Extend, license plate, directions, address, order summary, total and payment info are shown.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Open the first upcoming order",
+          "action": "tap",
+          "text": "View Details",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "Confirmation Number",
+          "action": "expectScreen",
+          "text": "Confirmation Number",
+          "exact": true
+        },
+        {
+          "name": "Booking ID",
+          "action": "expectScreen",
+          "match": "^#ORD\\d+$"
+        },
+        {
+          "name": "Check-in",
+          "action": "expectScreen",
+          "text": "Check-in",
+          "exact": true
+        },
+        {
+          "name": "Checkout",
+          "action": "expectScreen",
+          "text": "Checkout",
+          "exact": true
+        },
+        {
+          "name": "Edit/Extend",
+          "action": "expectScreen",
+          "text": "Edit/Extend",
+          "exact": true
+        },
+        {
+          "name": "License plate",
+          "action": "expectScreen",
+          "text": "License plate:",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Scroll down (slow) 1",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Directions",
+          "action": "expectScreen",
+          "text": "GET DIRECTIONS",
+          "exact": true,
+          "scroll": 2
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true,
+          "scroll": 3
+        },
+        {
+          "name": "Payment Info",
+          "action": "expectScreen",
+          "text": "Payment Info",
+          "exact": true,
+          "scroll": 2
+        },
+        {
+          "name": "Test card on the order",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false
+        }
+      ]
+    },
+    {
+      "id": "c37936",
+      "name": "Verify order summary price breakdown includes discounts",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated"
+      ],
+      "testCaseId": "C37936",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; order with promo and Way+ savings",
+      "manualSteps": [
+        {
+          "action": "Open order summary",
+          "expected": "Promo and Way+ lines shown as negative amounts; total equals amount charged"
+        }
+      ],
+      "expected": "Discounts are reflected accurately in order summary.",
+      "automationNote": "Orders → first upcoming order → Order Summary: the price lines add up to Total. (testuser77's current orders have no promo line, so the negative-line part is not exercised.)",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Open the first upcoming order",
+          "action": "tap",
+          "text": "View Details",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "Scroll down (slow) 1",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll down (slow) 2",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll down (slow) 3",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Total shown",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true,
+          "scroll": 2
+        },
+        {
+          "name": "Lines add up to Total",
+          "action": "expectAmounts",
+          "to": "Total",
+          "span": 500,
+          "check": "sum",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "id": "c37939",
+      "name": "Verify pay-at-lot order shows amount paid and amount due at lot",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37939",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; pay-at-lot order",
+      "manualSteps": [
+        {
+          "action": "Open summary",
+          "expected": "Paid now and Due at lot amounts shown"
+        }
+      ],
+      "expected": "Pay-at-lot split shown correctly.",
+      "automationNote": "Not automated: testuser77 has no pay-at-lot order now (a partly prepaid cruise booking would create one; that pays)."
+    },
+    {
+      "id": "c37941",
+      "name": "Verify user cannot open an order that belongs to a different account",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37941",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; deep link to another user's order ID",
+      "manualSteps": [
+        {
+          "action": "Open deep link with foreign order ID",
+          "expected": "Error 'Order not found'/access denied; no data shown"
+        }
+      ],
+      "expected": "Order data is protected by ownership checks.",
+      "automationNote": "Not automated: needs another account's order ID and the app deep-link format."
+    },
+    {
+      "id": "c37943",
+      "name": "Verify extending order dates and paying the difference",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37943",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming editable hourly/airport order",
+      "manualSteps": [
+        {
+          "action": "Open order",
+          "expected": "Edit/Modify → Edit screen with current dates"
+        },
+        {
+          "action": "Extend check-out by 1 day",
+          "expected": "Re-quote shows additional amount"
+        },
+        {
+          "action": "Confirm with saved test card",
+          "expected": "Order updated; new dates and total shown; email sent"
+        }
+      ],
+      "expected": "Order dates updated and only the difference is charged.",
+      "automationNote": "Not automated: Edit/Extend changes a booking (extending pays the difference with the test card). Run with the user's OK on a chosen order."
+    },
+    {
+      "id": "c37944",
+      "name": "Verify shortening order dates shows refund/credit difference",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37944",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming editable order",
+      "manualSteps": [
+        {
+          "action": "Edit to reduce check-out by 1 day",
+          "expected": "Re-quote shows refund amount per policy"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Order updated; refund amount displayed"
+        }
+      ],
+      "expected": "Shortening applies refund rules as prod.",
+      "automationNote": "Not automated: Edit/Extend changes a booking (extending pays the difference with the test card). Run with the user's OK on a chosen order."
+    },
+    {
+      "id": "c37945",
+      "name": "Verify editing contact info (name, phone, email) on the order",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37945",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming order",
+      "manualSteps": [
+        {
+          "action": "Edit checkout info",
+          "expected": "change phone → Field validates"
+        },
+        {
+          "action": "Save",
+          "expected": "Success toast; summary shows new phone"
+        }
+      ],
+      "expected": "Contact info update persists on order.",
+      "automationNote": "Not automated: Edit/Extend changes a booking (extending pays the difference with the test card). Run with the user's OK on a chosen order."
+    },
+    {
+      "id": "c37946",
+      "name": "Verify editing vehicle details (make, model, colour)",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37946",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming order",
+      "manualSteps": [
+        {
+          "action": "Edit vehicle details and save",
+          "expected": "Saved; summary updated"
+        }
+      ],
+      "expected": "Vehicle details update persists.",
+      "automationNote": "Not automated: Edit/Extend changes a booking (extending pays the difference with the test card). Run with the user's OK on a chosen order."
+    },
+    {
+      "id": "c37950",
+      "name": "Verify payment failure during edit keeps original order intact",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37950",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; extension requires payment; decline test card",
+      "manualSteps": [
+        {
+          "action": "Extend dates and pay with decline test card",
+          "expected": "Payment error shown"
+        },
+        {
+          "action": "Open order",
+          "expected": "Original dates and total unchanged"
+        }
+      ],
+      "expected": "Failed edit payment leaves order unchanged.",
+      "automationNote": "Not automated: needs a declined test card saved on the account; Claude does not add cards."
+    },
+    {
+      "id": "c37953",
+      "name": "Verify order validation flow (check-in/validate) succeeds",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37953",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; active order at lot requiring validation",
+      "manualSteps": [
+        {
+          "action": "Open active order",
+          "expected": "Validate/Check-in → Validation screen/code shown"
+        },
+        {
+          "action": "Complete validation",
+          "expected": "Status changes to Validated/Checked-in"
+        }
+      ],
+      "expected": "Order validated and status updated.",
+      "automationNote": "Not automated: validation/check-in happens at the lot (the in-progress order shows \"Redemption in Progress\")."
+    },
+    {
+      "id": "c37957",
+      "name": "Verify cancelling an order with a selected reason",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated",
+        "cancels-order"
+      ],
+      "testCaseId": "C37957",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; upcoming refundable order",
+      "manualSteps": [
+        {
+          "action": "Open order",
+          "expected": "Cancel booking → Cancellation policy and refund amount shown"
+        },
+        {
+          "action": "Select reason 'Change of plans'",
+          "expected": "Reason selected"
+        },
+        {
+          "action": "Confirm cancel",
+          "expected": "Success; status Cancelled; refund amount shown; email sent"
+        }
+      ],
+      "expected": "Order cancelled, reason saved and refund initiated per policy.",
+      "automationNote": "CANCELS AN ORDER: run only when asked. Last upcoming order → Cancel order → Yes, Cancel It → \"My travel plans have changed\" → Continue → retention offer → Cancel Anyway → refund to original payment method → Continue → \"Your refund is on its way\" → the order is under Past as Canceled.",
+      "cancelsOrder": true,
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Open the last upcoming order",
+          "action": "tap",
+          "text": "View Details",
+          "exact": true,
+          "index": -1,
+          "scroll": 2
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "Cancel order (bottom of the page)",
+          "action": "tap",
+          "text": "Cancel order",
+          "exact": true,
+          "scroll": 6
+        },
+        {
+          "name": "Are you sure?",
+          "action": "expectScreen",
+          "text": "Yes, Cancel It",
+          "exact": true
+        },
+        {
+          "name": "Yes, Cancel It",
+          "action": "tap",
+          "text": "Yes, Cancel It",
+          "exact": true
+        },
+        {
+          "name": "Reasons shown",
+          "action": "expectScreen",
+          "text": "What's going on with your booking?",
+          "exact": true
+        },
+        {
+          "name": "Reason: travel plans changed",
+          "action": "tap",
+          "text": "My travel plans have changed",
+          "exact": true
+        },
+        {
+          "name": "Continue",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Retention offer",
+          "action": "expectScreen",
+          "text": "Cancel Anyway",
+          "exact": true
+        },
+        {
+          "name": "Cancel Anyway",
+          "action": "tap",
+          "text": "Cancel Anyway",
+          "exact": true
+        },
+        {
+          "name": "Refund options",
+          "action": "expectScreen",
+          "text": "How would you like your refund?",
+          "exact": true
+        },
+        {
+          "name": "Original payment method",
+          "action": "tap",
+          "text": "Original Payment Method",
+          "exact": true
+        },
+        {
+          "name": "Confirm cancel",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true
+        },
+        {
+          "name": "Refund confirmed",
+          "action": "expectScreen",
+          "text": "Your refund is on its way",
+          "exact": true,
+          "timeoutMs": 20000
+        },
+        {
+          "name": "Okay",
+          "action": "tap",
+          "text": "Okay",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c37958",
+      "name": "Verify cancellation reasons list matches prod",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37958",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; cancel screen",
+      "manualSteps": [
+        {
+          "action": "Open cancel reasons",
+          "expected": "List of reasons matches prod (e.g., change of plans, found cheaper, booked wrong dates, other)"
+        }
+      ],
+      "expected": "Reason list content and order match prod.",
+      "automationNote": "Not automated: cancels a real (dev) order on testuser77. \"Cancel order\" opens \"Are you sure…? / No, Keep It / Yes, Cancel It\"; the reason list only follows Yes. Run with the user's OK on a chosen order. Prod comparison too."
+    },
+    {
+      "id": "c37959",
+      "name": "Verify 'Other' reason requires free-text comment",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated",
+        "cancels-order"
+      ],
+      "testCaseId": "C37959",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; cancel screen",
+      "manualSteps": [
+        {
+          "action": "Select Other",
+          "expected": "Text box shown"
+        },
+        {
+          "action": "Leave empty and Confirm",
+          "expected": "Validation error"
+        },
+        {
+          "action": "Enter text and Confirm",
+          "expected": "Cancellation succeeds"
+        }
+      ],
+      "expected": "Other reason enforces comment entry.",
+      "automationNote": "CANCELS AN ORDER: run only when asked. Last upcoming order → Cancel order → Yes, Cancel It → Something else → Others: with the reason box empty, Continue stays disabled. Then backs out without cancelling.",
+      "cancelsOrder": true,
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Open the last upcoming order",
+          "action": "tap",
+          "text": "View Details",
+          "exact": true,
+          "index": -1,
+          "scroll": 2
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "Cancel order (bottom of the page)",
+          "action": "tap",
+          "text": "Cancel order",
+          "exact": true,
+          "scroll": 6
+        },
+        {
+          "name": "Are you sure?",
+          "action": "expectScreen",
+          "text": "Yes, Cancel It",
+          "exact": true
+        },
+        {
+          "name": "Yes, Cancel It",
+          "action": "tap",
+          "text": "Yes, Cancel It",
+          "exact": true
+        },
+        {
+          "name": "Reasons shown",
+          "action": "expectScreen",
+          "text": "What's going on with your booking?",
+          "exact": true
+        },
+        {
+          "name": "Something else",
+          "action": "tap",
+          "text": "Something else",
+          "exact": true
+        },
+        {
+          "name": "Others",
+          "action": "tap",
+          "text": "Others",
+          "exact": true
+        },
+        {
+          "name": "Reason box shown",
+          "action": "expectScreen",
+          "text": "Type your reason here",
+          "exact": true
+        },
+        {
+          "name": "Close the keyboard",
+          "action": "back"
+        },
+        {
+          "name": "Continue with the box empty",
+          "action": "tap",
+          "text": "Continue",
+          "exact": true,
+          "after": 1500
+        },
+        {
+          "name": "Still on the reasons (Continue disabled)",
+          "action": "expectScreen",
+          "text": "Type your reason here",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c37961",
+      "name": "Verify non-refundable cancellation shows $0 refund warning",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37961",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; order within non-refundable window",
+      "manualSteps": [
+        {
+          "action": "Open cancel on non-refundable order",
+          "expected": "Warning that no refund applies"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Cancelled with $0 refund"
+        }
+      ],
+      "expected": "Non-refundable policy communicated and applied.",
+      "automationNote": "Not automated: cancels a real (dev) order on testuser77. \"Cancel order\" opens \"Are you sure…? / No, Keep It / Yes, Cancel It\"; the reason list only follows Yes. Run with the user's OK on a chosen order. Needs a non-refundable order."
+    },
+    {
+      "id": "c37962",
+      "name": "Verify partial refund amount calculation",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37962",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; order with partial refund policy (e.g., fees non-refundable)",
+      "manualSteps": [
+        {
+          "action": "Open cancel",
+          "expected": "Refund = total minus non-refundable fees as per policy"
+        },
+        {
+          "action": "Compare with prod for same order type",
+          "expected": "Matches"
+        }
+      ],
+      "expected": "Partial refund amount matches policy and prod.",
+      "automationNote": "Not automated: cancels a real (dev) order on testuser77. \"Cancel order\" opens \"Are you sure…? / No, Keep It / Yes, Cancel It\"; the reason list only follows Yes. Run with the user's OK on a chosen order. Prod comparison too."
+    },
+    {
+      "id": "c37963",
+      "name": "Verify cancel not available for past or started orders",
+      "type": "app",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "orders",
+        "automated"
+      ],
+      "testCaseId": "C37963",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; past/started order",
+      "manualSteps": [
+        {
+          "action": "Open past order",
+          "expected": "No Cancel option"
+        }
+      ],
+      "expected": "Cancel is unavailable after start/completion.",
+      "automationNote": "A past (cancelled) order has no \"Cancel order\" action anywhere on its page.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Orders tab",
+          "action": "tap",
+          "desc": "Orders",
+          "after": 1500
+        },
+        {
+          "name": "My Orders shown (no add-phone sheet)",
+          "action": "expectScreen",
+          "text": "My Orders",
+          "exact": true
+        },
+        {
+          "name": "Order tabs",
+          "action": "expectScreen",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "Past tab",
+          "action": "tap",
+          "text": "Past",
+          "exact": true
+        },
+        {
+          "name": "A past order listed",
+          "action": "expectScreen",
+          "text": "Canceled on",
+          "exact": true
+        },
+        {
+          "name": "Open it (tap the card)",
+          "action": "tap",
+          "text": "Canceled on",
+          "exact": true,
+          "index": 0
+        },
+        {
+          "name": "Location ask on the order (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "after": 800
+        },
+        {
+          "name": "Order Details",
+          "action": "expectScreen",
+          "text": "Order Details",
+          "exact": true
+        },
+        {
+          "name": "No Cancel at the top",
+          "action": "expectScreen",
+          "text": "Cancel order",
+          "exact": true,
+          "absent": true
+        },
+        {
+          "name": "Scroll down (slow) 1",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll down (slow) 2",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll down (slow) 3",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "Scroll down (slow) 4",
+          "action": "swipe",
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            600
+          ],
+          "ms": 900
+        },
+        {
+          "name": "No Cancel at the bottom",
+          "action": "expectScreen",
+          "text": "Cancel order",
+          "exact": true,
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "c37965",
+      "name": "Verify monthly cancellation (end of cycle) behaviour",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37965",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; monthly order",
+      "manualSteps": [
+        {
+          "action": "Cancel monthly order",
+          "expected": "Message about end date / no further charges shown"
+        },
+        {
+          "action": "Check summary",
+          "expected": "Status shows cancelled with end date"
+        }
+      ],
+      "expected": "Monthly cancellation stops future billing as prod.",
+      "automationNote": "Not automated: needs an active monthly order to cancel (testuser77 has none)."
+    },
+    {
+      "id": "c37968",
+      "name": "Verify guest can resend confirmation using booking ID and email",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37968",
+      "preconditions": "Guest user with booking ID and email",
+      "manualSteps": [
+        {
+          "action": "On Find booking / Resend, enter email and booking ID",
+          "expected": "Validated"
+        },
+        {
+          "action": "Submit",
+          "expected": "Success message; email received"
+        }
+      ],
+      "expected": "Guest resend works for valid email+booking ID pair.",
+      "automationNote": "Not automated: needs the app signed out (guest) and the confirmation email."
+    },
+    {
+      "id": "c37969",
+      "name": "Verify resend with mismatched email and booking ID",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37969",
+      "preconditions": "Guest user",
+      "manualSteps": [
+        {
+          "action": "Enter valid booking ID with wrong email",
+          "expected": "Error 'No booking found' without revealing details"
+        }
+      ],
+      "expected": "Mismatched pair rejected without leaking order data.",
+      "automationNote": "Not automated: needs the app signed out (guest)."
+    },
+    {
+      "id": "c37983",
+      "name": "Verify Add to Google Calendar creates event with booking details",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37983",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; Android with Google Calendar; upcoming order",
+      "manualSteps": [
+        {
+          "action": "Tap Add to calendar",
+          "expected": "Calendar app/intent opens"
+        },
+        {
+          "action": "Save event",
+          "expected": "Event title includes listing name; start/end match check-in/out in local zone; location = listing address"
+        }
+      ],
+      "expected": "Calendar event created with correct times and location.",
+      "automationNote": "Not automated: no \"Add to calendar\" seen on the Android order page; would open the phone's calendar app."
+    },
+    {
+      "id": "c37988",
+      "name": "Verify switching to a costlier lot charges the difference",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37988",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; switch lot list",
+      "manualSteps": [
+        {
+          "action": "Select lot with higher price",
+          "expected": "Price difference shown"
+        },
+        {
+          "action": "Confirm with saved test card",
+          "expected": "Order moved; difference charged; new confirmation"
+        }
+      ],
+      "expected": "Lot switched and only difference charged.",
+      "automationNote": "Not automated: Switch Lot not seen on the Android order page; would also pay the difference."
+    },
+    {
+      "id": "c37989",
+      "name": "Verify switching to a cheaper lot refunds/credits the difference",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37989",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; switch lot list",
+      "manualSteps": [
+        {
+          "action": "Select cheaper lot and confirm",
+          "expected": "Refund/credit amount shown and applied per policy"
+        }
+      ],
+      "expected": "Difference refunded per prod rules.",
+      "automationNote": "Not automated: Switch Lot not seen on the Android order page."
+    },
+    {
+      "id": "c37992",
+      "name": "Verify promo handling on Switch Lot",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37992",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build; order with promo applied",
+      "manualSteps": [
+        {
+          "action": "Switch lot on promo order",
+          "expected": "Promo retained/recalculated or removed with message per prod"
+        }
+      ],
+      "expected": "Promo behaviour on switch matches prod.",
+      "automationNote": "Not automated: Switch Lot not seen on the Android order page."
+    },
+    {
+      "id": "c37994",
+      "name": "Gap Check: Confirm refund method for cheaper Switch Lot (card refund vs Way credit) in the rewrite",
+      "type": "manual",
+      "section": "My orders & post-purchase",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37994",
+      "preconditions": "Product/dev input required",
+      "manualSteps": [
+        {
+          "action": "Ask product for expected refund method",
+          "expected": "Documented"
+        },
+        {
+          "action": "Verify on newqa",
+          "expected": "Matches"
+        }
+      ],
+      "expected": "Refund method agreed.",
+      "automationNote": "Gap check for product (refund method on Switch Lot); not a phone run."
+    }
+  ]
+}

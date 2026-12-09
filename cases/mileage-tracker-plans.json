@@ -1,0 +1,559 @@
+{
+  "suite": "mileage-tracker-plans",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38088",
+      "name": "Verify free trial text and trial duration displayed",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38088",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android; never used trial",
+      "manualSteps": [
+        {
+          "action": "Open plans",
+          "expected": "'X-day free trial' shown"
+        },
+        {
+          "action": "Proceed to checkout",
+          "expected": "Due today $0, first charge date = today + X days"
+        }
+      ],
+      "expected": "Trial displayed and applied correctly.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38089",
+      "name": "Verify free trial not offered to user who already used it",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38089",
+      "preconditions": "Logged-in user who already used MT free trial",
+      "manualSteps": [
+        {
+          "action": "Open plans",
+          "expected": "No free-trial label"
+        },
+        {
+          "action": "Checkout",
+          "expected": "Due today = plan price"
+        }
+      ],
+      "expected": "Trial eligibility enforced.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38093",
+      "name": "Verify price consistent from plans to checkout summary",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38093",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Note plan price",
+          "expected": "Checkout → Same subtotal; taxes per rules; total correct"
+        }
+      ],
+      "expected": "Price consistent.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38101",
+      "name": "Verify MT plan purchase with saved card",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38101",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android; saved card",
+      "manualSteps": [
+        {
+          "action": "Checkout",
+          "expected": "Select saved card → Subscribe"
+        },
+        {
+          "action": "Success screen",
+          "expected": "MT plan active"
+        },
+        {
+          "action": "Subscriptions list",
+          "expected": "MT plan with renewal date"
+        }
+      ],
+      "expected": "Purchase completes, plan active.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38102",
+      "name": "Verify MT trial checkout charges $0 and stores card",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38102",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android; trial eligible",
+      "manualSteps": [
+        {
+          "action": "Checkout trial",
+          "expected": "Due today $0 → Subscribe"
+        },
+        {
+          "action": "Success",
+          "expected": "Trial active, trial end date shown"
+        },
+        {
+          "action": "Transactions",
+          "expected": "$0 auth or no charge"
+        }
+      ],
+      "expected": "Trial started without charge.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38103",
+      "name": "Verify MT checkout with Apple Pay/Google Pay",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38103",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Select wallet",
+          "expected": "Authorize → Success"
+        },
+        {
+          "action": "Plan active"
+        }
+      ],
+      "expected": "Wallet payment works.",
+      "automationNote": "Not automated: Google Pay needs a real wallet on the phone; never used with real cards. Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38104",
+      "name": "Verify declined card on MT checkout",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38104",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Use decline test card",
+          "expected": "Subscribe → Error shown"
+        },
+        {
+          "action": "No plan activated"
+        }
+      ],
+      "expected": "No activation on decline.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38105",
+      "name": "Verify active MT user cannot buy same plan again",
+      "type": "app",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "mileage",
+        "automated"
+      ],
+      "testCaseId": "C38105",
+      "preconditions": "Logged-in user with active Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open plans",
+          "expected": "Current plan shows 'Current plan', CTA disabled"
+        },
+        {
+          "action": "Deep link to checkout",
+          "expected": "Blocked"
+        }
+      ],
+      "expected": "Duplicate purchase prevented.",
+      "automationNote": "testuser77 has MT through Way+ Emerald: the MT menu shows the membership and More Info opens the Way+ Emerald page; no plan, trial or Subscribe offer is shown. The onboarding permission asks are skipped (Not Now), not granted.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Mileage Tracker",
+          "action": "tap",
+          "text": "Mileage Tracker",
+          "exact": true
+        },
+        {
+          "name": "Skip location ask (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "timeoutMs": 6000
+        },
+        {
+          "name": "Skip activity ask (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "timeoutMs": 4000
+        },
+        {
+          "name": "Skip last ask (not granted)",
+          "action": "tap",
+          "text": "Not Now",
+          "exact": true,
+          "optional": true,
+          "timeoutMs": 4000
+        },
+        {
+          "name": "Skip tips",
+          "action": "tap",
+          "text": "Skip",
+          "exact": true,
+          "optional": true,
+          "timeoutMs": 4000
+        },
+        {
+          "name": "MT home shown",
+          "action": "expectScreen",
+          "text": "Mileage Tracker",
+          "exact": true
+        },
+        {
+          "name": "Menu (top right of the title bar)",
+          "action": "tap",
+          "text": "Mileage Tracker",
+          "exact": true,
+          "xAt": 960
+        },
+        {
+          "name": "Menu shown",
+          "action": "expectScreen",
+          "text": "Menu",
+          "exact": true
+        },
+        {
+          "name": "Covered by Way+ Emerald",
+          "action": "expectScreen",
+          "text": "Way+ Emerald membership",
+          "exact": true
+        },
+        {
+          "name": "No subscribe offer",
+          "action": "expectScreen",
+          "match": "[Ss]ubscribe|[Ff]ree [Tt]rial",
+          "absent": true
+        },
+        {
+          "name": "More Info",
+          "action": "tap",
+          "text": "More Info",
+          "exact": true
+        },
+        {
+          "name": "Way+ Emerald page",
+          "action": "expectScreen",
+          "text": "Way+ Emerald",
+          "exact": true
+        },
+        {
+          "name": "MT listed as a benefit",
+          "action": "expectScreen",
+          "text": "Miles Tracked",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c38106",
+      "name": "Verify promo/referral code on MT checkout",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38106",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Apply valid code",
+          "expected": "Discount line, total reduced"
+        },
+        {
+          "action": "Apply invalid code",
+          "expected": "Error, total unchanged"
+        }
+      ],
+      "expected": "Promo handling correct.",
+      "automationNote": "Use CART5 (if valid for Mileage Tracker plans)."
+    },
+    {
+      "id": "c38107",
+      "name": "Verify double tap on Subscribe does not double-charge",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38107",
+      "preconditions": "Logged-in user without Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Tap Subscribe twice fast",
+          "expected": "Single request"
+        },
+        {
+          "action": "Transactions",
+          "expected": "One charge"
+        }
+      ],
+      "expected": "Idempotent checkout.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38108",
+      "name": "Verify guest is prompted to login before MT checkout",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38108",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "As guest select plan",
+          "expected": "Login prompt"
+        },
+        {
+          "action": "Login",
+          "expected": "Returned to checkout with selected plan"
+        }
+      ],
+      "expected": "Guest routed through login.",
+      "automationNote": "Not automated: needs the app signed out (guest). Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38113",
+      "name": "Verify MT benefit discounts on other Way services (e.g. parking/gas) applied",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38113",
+      "preconditions": "Logged-in user with active Mileage Tracker plan, iOS & Android; also Way+ member",
+      "manualSteps": [
+        {
+          "action": "Book parking/service",
+          "expected": "MT-linked benefit applied as described"
+        },
+        {
+          "action": "Order summary",
+          "expected": "Benefit line visible"
+        }
+      ],
+      "expected": "Cross-service benefits applied.",
+      "automationNote": "Covered by the Way+ discount checks (testuser77 gets benefits through Way+ Emerald). A standalone-MT benefit check needs an MT-only account."
+    },
+    {
+      "id": "c38114",
+      "name": "Verify cancel MT plan from subscriptions",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38114",
+      "preconditions": "Logged-in user with active Mileage Tracker plan, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Subscriptions",
+          "expected": "MT plan → Cancel → Reason → Confirm"
+        },
+        {
+          "action": "Status 'Cancels on <date>'; benefits until then"
+        }
+      ],
+      "expected": "Cancellation works per policy.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38115",
+      "name": "Verify trial-to-paid conversion on trial end",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38115",
+      "preconditions": "Logged-in user with active Mileage Tracker plan, iOS & Android in trial",
+      "manualSteps": [
+        {
+          "action": "Advance to trial end (test data)",
+          "expected": "Charge plan price"
+        },
+        {
+          "action": "Plan status Active paid; renewal date set"
+        }
+      ],
+      "expected": "Trial converts correctly.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38116",
+      "name": "Verify trial cancelled before end incurs no charge",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38116",
+      "preconditions": "Logged-in user with active Mileage Tracker plan, iOS & Android in trial",
+      "manualSteps": [
+        {
+          "action": "Cancel during trial",
+          "expected": "Confirm"
+        },
+        {
+          "action": "At trial end",
+          "expected": "No charge; features locked"
+        }
+      ],
+      "expected": "No charge after trial cancel.",
+      "automationNote": "Not automated: needs a test account with no Way+ and no MT plan. testuser77 gets Mileage Tracker through Way+ Emerald (MT menu: \"Way+ Emerald membership\"), so the MT plans and checkout are never shown to it."
+    },
+    {
+      "id": "c38119",
+      "name": "Gap Check: Is free-trial eligibility per account, per device or per payment card?",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38119",
+      "preconditions": "N/A - product/dev confirmation",
+      "manualSteps": [
+        {
+          "action": "Confirm with dev (ms-* service rule)",
+          "expected": "Outcome confirmed and noted in test notes"
+        },
+        {
+          "action": "Compare with prod",
+          "expected": "Outcome confirmed and noted in test notes"
+        }
+      ],
+      "expected": "Eligibility rule confirmed.",
+      "automationNote": "Gap check for dev/product (trial eligibility rule); not a phone run."
+    },
+    {
+      "id": "c38120",
+      "name": "Gap Check: Do MT plan benefits stack with Way+ discounts or is the best single discount applied?",
+      "type": "manual",
+      "section": "Mileage tracker plans",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38120",
+      "preconditions": "N/A - product/dev confirmation",
+      "manualSteps": [
+        {
+          "action": "Confirm with product",
+          "expected": "Outcome confirmed and noted in test notes"
+        },
+        {
+          "action": "Validate on prod with dual-member account",
+          "expected": "Outcome confirmed and noted in test notes"
+        }
+      ],
+      "expected": "Stacking rule confirmed.",
+      "automationNote": "Gap check for product (MT + Way+ stacking); needs an MT-only and a dual-member account."
+    }
+  ]
+}

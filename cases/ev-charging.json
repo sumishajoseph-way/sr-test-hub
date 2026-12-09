@@ -1,0 +1,356 @@
+{
+  "suite": "ev-charging",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37751",
+      "name": "Verify starting a charging session",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37751",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; user checked in at a charger (QA/simulated charger)",
+      "manualSteps": [
+        {
+          "action": "Plug in (simulated) and tap Start charging",
+          "expected": "Loader 'Starting�'"
+        },
+        {
+          "action": "Charger acknowledges",
+          "expected": "Status screen shows 'Charging' with timer"
+        }
+      ],
+      "expected": "Session starts and status shown.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37752",
+      "name": "Verify stopping a charging session from app",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37752",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; user checked in at a charger (QA/simulated charger); charging",
+      "manualSteps": [
+        {
+          "action": "Tap Stop charging",
+          "expected": "Confirmation"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Session ends; summary shows kWh, duration, total cost"
+        }
+      ],
+      "expected": "Session stops with correct summary.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37754",
+      "name": "Verify start timeout when charger doesn't respond",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37754",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; user checked in at a charger (QA/simulated charger)",
+      "manualSteps": [
+        {
+          "action": "Simulate charger no-response",
+          "expected": "After timeout, error 'Charger not responding' with Retry; no charge created"
+        }
+      ],
+      "expected": "Timeout handled; user not billed.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37755",
+      "name": "Verify double-tap Start creates one session",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37755",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; user checked in at a charger (QA/simulated charger)",
+      "manualSteps": [
+        {
+          "action": "Double-tap Start",
+          "expected": "Only one session created (check session history)"
+        }
+      ],
+      "expected": "Idempotent start.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37761",
+      "name": "Verify session summary and history match prod logic (Prod parity)",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37761",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); completed session",
+      "manualSteps": [
+        {
+          "action": "Open completed session",
+          "expected": "Summary kWh, duration, rate, fees, tax and total"
+        },
+        {
+          "action": "Recompute total from rate � kWh + fees",
+          "expected": "Matches displayed total; format same as prod"
+        }
+      ],
+      "expected": "Session cost calculation correct.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37762",
+      "name": "Verify selecting payment method before charging",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37762",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "On check-in confirmation tap Payment method",
+          "expected": "Saved cards / wallet shown"
+        },
+        {
+          "action": "Select card",
+          "expected": "Selected card shown on confirmation"
+        }
+      ],
+      "expected": "Payment method selection works.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37763",
+      "name": "Verify adding a new card during EV flow",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37763",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Tap Add card",
+          "expected": "Enter valid card → Save"
+        },
+        {
+          "action": "Observe",
+          "expected": "New card selected for session"
+        }
+      ],
+      "expected": "New card added and selected.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37764",
+      "name": "Verify paying with Way Wallet balance",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37764",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; Way Wallet balance available",
+      "manualSteps": [
+        {
+          "action": "Select Way Wallet",
+          "expected": "Start and complete session → Wallet debited by session total"
+        }
+      ],
+      "expected": "Wallet payment applied.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37765",
+      "name": "Verify Start blocked without payment method",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37765",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); no payment method",
+      "manualSteps": [
+        {
+          "action": "Check in with no card",
+          "expected": "Start disabled with 'Add payment method' prompt"
+        }
+      ],
+      "expected": "Payment required before charging.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37766",
+      "name": "Verify pre-authorization decline",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37766",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved; card declines pre-auth",
+      "manualSteps": [
+        {
+          "action": "Use decline test card",
+          "expected": "Tap Start → Error 'Card declined, choose another'; session not started"
+        }
+      ],
+      "expected": "Declines handled without starting charge.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37767",
+      "name": "Verify pre-auth hold amount displayed and released",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37767",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Start session",
+          "expected": "Pre-auth hold (e.g. $X) message shown per prod"
+        },
+        {
+          "action": "Complete session",
+          "expected": "Final charge equals total; hold released"
+        }
+      ],
+      "expected": "Hold and capture behave per prod.",
+      "automationNote": "Not on Android dev v93: the EV flow is find a charger → station details → Claim Cashback (receipt). There is no in-app start/stop charging session, check-in or pre-auth to drive. Re-check when EV sessions ship in the app."
+    },
+    {
+      "id": "c37768",
+      "name": "Gap Check: Is payment for EV sessions processed via ms-payments with the same pre-auth amount and capture timing as prod?",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37768",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Run a session on rewrite and prod",
+          "expected": "Compare pre-auth amount and capture timing in gateway"
+        },
+        {
+          "action": "Confirm with dev",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Payment flow parity confirmed.",
+      "automationNote": "Gap check for dev (EV pre-auth via ms-payments); not a phone run. The Android app has no EV charging session flow."
+    },
+    {
+      "id": "c37772",
+      "name": "Verify duplicate EV receipt flagged",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37772",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa)",
+      "manualSteps": [
+        {
+          "action": "Resubmit same receipt",
+          "expected": "'Already submitted' or rejection per prod"
+        }
+      ],
+      "expected": "Duplicate prevented.",
+      "automationNote": "Not automated: needs a receipt photo uploaded from the phone gallery (no test image on the phone) and a second submit of the same receipt."
+    },
+    {
+      "id": "c37773",
+      "name": "Verify approved EV receipt credits cashback",
+      "type": "manual",
+      "section": "EV charging",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37773",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); receipt approved",
+      "manualSteps": [
+        {
+          "action": "Approve in admin",
+          "expected": "Status Approved; Way Wallet credited"
+        }
+      ],
+      "expected": "Cashback credited.",
+      "automationNote": "Not automated: needs a receipt approved in admin (write access)."
+    }
+  ]
+}

@@ -1,0 +1,1444 @@
+{
+  "suite": "wallet-waybucks-milestones",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38129",
+      "name": "Verify new booking using WayBucks creates debit transaction",
+      "type": "app",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "automated"
+      ],
+      "testCaseId": "C38129",
+      "preconditions": "Logged-in user with wallet transactions and WayBucks balance, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Book parking applying WayBucks $X",
+          "expected": "Success"
+        },
+        {
+          "action": "Wallet",
+          "expected": "Debit -$X with order reference; balance reduced by X"
+        }
+      ],
+      "expected": "Debit recorded correctly.",
+      "automationNote": "Pays with Way Wallet balance plus the saved card, then My Earnings shows a debit transaction. Paying case: runs only when asked.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Wallet balance offered on results",
+          "action": "expectScreen",
+          "text": "Use Way Wallet balance",
+          "exact": false
+        },
+        {
+          "name": "Tick Use Way Wallet balance",
+          "action": "tap",
+          "text": "Use Way Wallet balance",
+          "exact": false
+        },
+        {
+          "name": "Let the prices refresh",
+          "action": "wait",
+          "ms": 2500
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "A wallet / credit line (negative amount)",
+          "action": "expectScreen",
+          "match": "^-\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "Lines add up to Total Payable",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 3
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (checkout call ok)",
+          "action": "expectCall",
+          "url": "checkout",
+          "method": "POST",
+          "timeoutMs": 30000
+        },
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "My Earnings",
+          "action": "tap",
+          "text": "My Earnings",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Way Wallet shown",
+          "action": "expectScreen",
+          "text": "Way Wallet",
+          "exact": true
+        },
+        {
+          "name": "Balance",
+          "action": "expectScreen",
+          "match": "^\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "A debit transaction listed",
+          "action": "expectScreen",
+          "desc": "Debit transaction",
+          "scroll": 1
+        }
+      ],
+      "pays": true
+    },
+    {
+      "id": "c38130",
+      "name": "Verify cancellation refund to WayBucks creates credit transaction",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38130",
+      "preconditions": "Logged-in user with wallet transactions and WayBucks balance, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Cancel booking paid with WayBucks",
+          "expected": "Refund to wallet"
+        },
+        {
+          "action": "Wallet",
+          "expected": "Credit +$X; balance restored"
+        }
+      ],
+      "expected": "Refund credited.",
+      "automationNote": "Not automated: needs an order cancelled with a WayBucks refund; My Orders is blocked by the add-phone prompt on testuser77."
+    },
+    {
+      "id": "c38131",
+      "name": "Verify apply WayBucks at parking checkout",
+      "type": "app",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "automated"
+      ],
+      "testCaseId": "C38131",
+      "preconditions": "Logged-in user with wallet transactions and WayBucks balance, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Checkout",
+          "expected": "Toggle 'Use WayBucks' → Discount line = min(balance, eligible amount)"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Charged total reduced"
+        }
+      ],
+      "expected": "WayBucks applied correctly.",
+      "automationNote": "Times Square hourly: tick \"Use Way Wallet balance\" on results, then checkout shows a credit line and the lines add up (no payment).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Wallet balance offered on results",
+          "action": "expectScreen",
+          "text": "Use Way Wallet balance",
+          "exact": false
+        },
+        {
+          "name": "Tick Use Way Wallet balance",
+          "action": "tap",
+          "text": "Use Way Wallet balance",
+          "exact": false
+        },
+        {
+          "name": "Let the prices refresh",
+          "action": "wait",
+          "ms": 2500
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "A wallet / credit line (negative amount)",
+          "action": "expectScreen",
+          "match": "^-\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "Lines add up to Total Payable",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "id": "c38132",
+      "name": "Verify WayBucks covers full order and card not charged",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38132",
+      "preconditions": "Logged-in user with wallet transactions and WayBucks balance, iOS & Android; balance > order total",
+      "manualSteps": [
+        {
+          "action": "Checkout with WayBucks ON",
+          "expected": "Total $0.00"
+        },
+        {
+          "action": "Complete",
+          "expected": "No card charge; balance reduced by order total"
+        }
+      ],
+      "expected": "Full WayBucks payment works per rules.",
+      "automationNote": "Not automated: the wallet balance ($3.93) is below any order total; needs a balance that covers an order."
+    },
+    {
+      "id": "c38134",
+      "name": "Verify expired WayBucks excluded from balance",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38134",
+      "preconditions": "Logged-in user with wallet transactions and WayBucks balance, iOS & Android with expired credits",
+      "manualSteps": [
+        {
+          "action": "Credit with past expiry exists",
+          "expected": "Wallet balance excludes it"
+        },
+        {
+          "action": "Transaction list shows 'Expired' entry"
+        }
+      ],
+      "expected": "Expiry enforced.",
+      "automationNote": "Not automated: needs WayBucks with a past expiry date on the account."
+    },
+    {
+      "id": "c38136",
+      "name": "Verify valid promo code applies on parking checkout",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "parking",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C38136",
+      "section": "Wallet, WayBucks, milestones",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Parking checkout",
+          "expected": "Enter promo → Apply → Discount line"
+        },
+        {
+          "action": "Complete",
+          "expected": "Order shows promo"
+        }
+      ],
+      "expected": "Promo applied.",
+      "automationNote": "Times Square hourly checkout with CART5: accepted, lines add up, total goes down. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c38137",
+      "name": "Verify invalid/expired promo code on parking checkout",
+      "type": "app",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "automated"
+      ],
+      "testCaseId": "C38137",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Enter invalid",
+          "expected": "'Invalid promo code'"
+        },
+        {
+          "action": "Enter expired",
+          "expected": "'Promo code expired'"
+        },
+        {
+          "action": "Total unchanged"
+        }
+      ],
+      "expected": "Errors specific, total unchanged.",
+      "automationNote": "Hourly checkout: expired code {{env.TEST_PROMO_EXPIRED}} is refused (\"This promo code has expired\"), total unchanged.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_EXPIRED}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_EXPIRED}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Let the server answer",
+          "action": "wait",
+          "ms": 2500
+        },
+        {
+          "name": "Rejection message",
+          "action": "expectScreen",
+          "text": "promo code has expired",
+          "exact": false
+        },
+        {
+          "name": "Not applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_EXPIRED}}” applied",
+          "exact": false,
+          "absent": true
+        },
+        {
+          "name": "Close the promo sheet",
+          "action": "tap",
+          "desc": "Close sheet",
+          "optional": true
+        },
+        {
+          "name": "Back on checkout",
+          "action": "back",
+          "optional": true
+        },
+        {
+          "name": "Total unchanged",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 2,
+          "equals": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c38141",
+      "name": "Verify guest can apply promo on parking guest checkout",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38141",
+      "preconditions": "Guest user (not logged in), iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Guest checkout",
+          "expected": "Apply valid promo → Discount applied"
+        },
+        {
+          "action": "Complete",
+          "expected": "Order with promo"
+        }
+      ],
+      "expected": "Guest promo works per prod.",
+      "automationNote": "Not automated: needs the app signed out (guest)."
+    },
+    {
+      "id": "c38142",
+      "name": "Verify promo code redeem on non-parking order (car wash/service)",
+      "type": "app",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "automated"
+      ],
+      "testCaseId": "C38142",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Car wash checkout",
+          "expected": "Apply promo → Discount"
+        },
+        {
+          "action": "Complete",
+          "expected": "Order reflects discount"
+        }
+      ],
+      "expected": "Promo works on other orders.",
+      "automationNote": "Car wash checkout (Dallas): remove the Way+ discount, apply {{env.TEST_PROMO_DEFAULT}} (CART5) from the payment sheet; the discount line shows and the lines add up.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Car Wash",
+          "action": "tap",
+          "text": "Car Wash",
+          "exact": true
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "text": "Search for car wash locations",
+          "exact": true
+        },
+        {
+          "name": "Type 75201",
+          "action": "type",
+          "value": "75201",
+          "clear": true
+        },
+        {
+          "name": "Pick Dallas, TX",
+          "action": "tap",
+          "text": "Dallas, TX, USA",
+          "exact": true
+        },
+        {
+          "name": "Results shown",
+          "action": "expectScreen",
+          "match": "Car Washes Near You$"
+        },
+        {
+          "name": "Pull the list sheet up",
+          "action": "swipe",
+          "from": [
+            540,
+            1460
+          ],
+          "to": [
+            540,
+            500
+          ],
+          "ms": 700
+        },
+        {
+          "name": "Get Wash on the first card",
+          "action": "tap",
+          "text": "Get Wash",
+          "exact": true
+        },
+        {
+          "name": "Wash details",
+          "action": "expectScreen",
+          "text": "Select your car wash type",
+          "exact": true
+        },
+        {
+          "name": "Pick a Single Wash price",
+          "action": "tap",
+          "match": "^\\$\\d+\\.\\d\\d$",
+          "minY": 1900,
+          "scroll": 1
+        },
+        {
+          "name": "Buy Now",
+          "action": "tap",
+          "text": "Buy Now",
+          "exact": true
+        },
+        {
+          "name": "Order Summary",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "exact": true
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Sheet says applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Lines add up, total went down",
+          "action": "expectAmounts",
+          "to": "Total Payable",
+          "check": "sum",
+          "min": 3,
+          "lessThan": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c38143",
+      "name": "Verify redeem promo code to Wallet (credit-type code)",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38143",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Wallet",
+          "expected": "Redeem code → Enter credit code → Success '$X added'"
+        },
+        {
+          "action": "Balance +X; transaction added"
+        }
+      ],
+      "expected": "Credit code adds balance.",
+      "automationNote": "Not automated: needs a credit-type promo code (CART5 is an order discount)."
+    },
+    {
+      "id": "c38144",
+      "name": "Verify same credit code cannot be redeemed twice",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38144",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Redeem code again",
+          "expected": "'Already redeemed'"
+        },
+        {
+          "action": "Balance unchanged"
+        }
+      ],
+      "expected": "Single-use enforced.",
+      "automationNote": "Not automated: needs a credit-type code already redeemed by testuser77."
+    },
+    {
+      "id": "c38146",
+      "name": "Verify app-download reward claim credits WayBucks",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38146",
+      "preconditions": "Logged-in user, first app install, eligible",
+      "manualSteps": [
+        {
+          "action": "Install app and login",
+          "expected": "Reward card 'Claim $X' shown"
+        },
+        {
+          "action": "Tap Claim",
+          "expected": "Success; Wallet +X with transaction 'App download reward'"
+        }
+      ],
+      "expected": "Reward credited once.",
+      "automationNote": "Not automated: the app-download reward is for a new account."
+    },
+    {
+      "id": "c38147",
+      "name": "Verify app-download reward cannot be claimed twice",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38147",
+      "preconditions": "Logged-in user who already claimed app-download reward",
+      "manualSteps": [
+        {
+          "action": "Reinstall app",
+          "expected": "Reward card not shown or 'Already claimed'"
+        },
+        {
+          "action": "Balance unchanged"
+        }
+      ],
+      "expected": "Duplicate claim blocked.",
+      "automationNote": "Not automated: needs a new account that claimed the app-download reward."
+    },
+    {
+      "id": "c38148",
+      "name": "Verify order reward claim after completed booking",
+      "type": "app",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "wallet",
+        "automated"
+      ],
+      "testCaseId": "C38148",
+      "preconditions": "Logged-in user, iOS & Android, newqa build; completed eligible order",
+      "manualSteps": [
+        {
+          "action": "Complete eligible booking",
+          "expected": "Reward prompt/claim in Wallet"
+        },
+        {
+          "action": "Tap Claim",
+          "expected": "Credit added with order reference"
+        }
+      ],
+      "expected": "Order reward credited.",
+      "automationNote": "My Earnings → Way Wallet lists \"Order Completion Reward\" credit transactions after completed bookings.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let home settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "My Earnings",
+          "action": "tap",
+          "text": "My Earnings",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Way Wallet shown",
+          "action": "expectScreen",
+          "text": "Way Wallet",
+          "exact": true
+        },
+        {
+          "name": "Balance",
+          "action": "expectScreen",
+          "match": "^\\$\\d+\\.\\d\\d$"
+        },
+        {
+          "name": "Transactions section",
+          "action": "expectScreen",
+          "text": "Transactions",
+          "exact": true
+        },
+        {
+          "name": "Order Completion Reward",
+          "action": "expectScreen",
+          "text": "Order Completion Reward",
+          "exact": true,
+          "scroll": 1
+        },
+        {
+          "name": "Shown as a credit",
+          "action": "expectScreen",
+          "desc": "Credit transaction"
+        },
+        {
+          "name": "Credit amount",
+          "action": "expectScreen",
+          "match": "^\\+\\$\\d+\\.\\d\\d$"
+        }
+      ]
+    },
+    {
+      "id": "c38153",
+      "name": "Verify approved price match credits difference to Wallet",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38153",
+      "preconditions": "Logged-in user, iOS & Android, newqa build; approved price match",
+      "manualSteps": [
+        {
+          "action": "Approve request in admin",
+          "expected": "Wallet credit = paid - competitor"
+        },
+        {
+          "action": "Request status Approved"
+        }
+      ],
+      "expected": "Correct credit.",
+      "automationNote": "Not automated: needs a price-match claim approved in admin."
+    },
+    {
+      "id": "c38161",
+      "name": "Verify failed redemption shows reason and balance restored",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38161",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Failed redemption",
+          "expected": "Reason text displayed"
+        },
+        {
+          "action": "Balance restored"
+        }
+      ],
+      "expected": "Failure handled.",
+      "automationNote": "Not automated: Cash Out first asks for Way Wallet security setup (\"Set Up Now\"); needs that set up on testuser77."
+    },
+    {
+      "id": "c38163",
+      "name": "Verify redemption requires sufficient balance",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38163",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Attempt redemption > balance",
+          "expected": "Error 'Insufficient balance'"
+        }
+      ],
+      "expected": "Overdraw blocked.",
+      "automationNote": "Not automated: Cash Out needs Way Wallet security setup first."
+    },
+    {
+      "id": "c38165",
+      "name": "Verify milestone reward credited on completion",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38165",
+      "preconditions": "Logged-in user, iOS & Android, newqa build",
+      "manualSteps": [
+        {
+          "action": "Complete final task of milestone",
+          "expected": "Toast 'Milestone reached'"
+        },
+        {
+          "action": "Wallet credit with milestone name"
+        }
+      ],
+      "expected": "Reward credited once.",
+      "automationNote": "Not automated: needs a milestone completed during the run (home shows \"Claim 3 gas cashback rewards 1/3 done\")."
+    },
+    {
+      "id": "c38178",
+      "name": "Gap Check: Can promo codes and WayBucks be combined on the same order, and in what order are they applied?",
+      "type": "manual",
+      "section": "Wallet, WayBucks, milestones",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38178",
+      "preconditions": "N/A - product/dev confirmation",
+      "manualSteps": [
+        {
+          "action": "Confirm with product",
+          "expected": "Outcome confirmed and noted in test notes"
+        },
+        {
+          "action": "Compare prod checkout",
+          "expected": "Outcome confirmed and noted in test notes"
+        }
+      ],
+      "expected": "Stacking rule confirmed.",
+      "automationNote": "Product question (promo + WayBucks order of application), not a test run."
+    }
+  ]
+}

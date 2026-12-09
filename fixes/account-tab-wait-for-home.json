@@ -1,0 +1,21 @@
+{
+  "id": "account-tab-wait-for-home",
+  "caseIds": [
+    "c38180",
+    "c37442",
+    "c37443",
+    "c37458",
+    "c37462"
+  ],
+  "kind": "test",
+  "title": "Profile: wait for Home to finish loading before tapping the Account tab",
+  "failure": "C38180 step 3: \"My Way\" never appeared; the screen shows: Select Location · Enter your location · Cash Balance · $3.93",
+  "why": "The Account tab was tapped right after launch, while Home was still loading, and the tap was dropped (the screenshot is Home). The same steps passed in C38289 a minute later. The case now waits for the bottom bar and a short settle before the tap.",
+  "verified": "2026-12-08 hub run 20261208-130630-vgn4: C38180 passes. The same wait is now in the event cases (C37462 failed the same way in that run); those are not re-run.",
+  "risk": "Test automation only, no product code. Roll back by reverse-applying the patch.",
+  "repo": "sr-test-hub",
+  "base": "main",
+  "status": "applied",
+  "patch": "diff --git a/a/cases/profile-and-app-shell.json b/b/cases/profile-and-app-shell.json\nindex ebcec47..7783fd9 100644\n--- a/a/cases/profile-and-app-shell.json\n+++ b/b/cases/profile-and-app-shell.json\n@@ -34,10 +34,21 @@\n           \"action\": \"launch\",\n           \"text\": \"What are you looking for?\"\n         },\n+        {\n+          \"name\": \"Let Home finish loading\",\n+          \"action\": \"expectScreen\",\n+          \"desc\": \"Account\"\n+        },\n+        {\n+          \"name\": \"Settle\",\n+          \"action\": \"wait\",\n+          \"ms\": 1500\n+        },\n         {\n           \"name\": \"Account tab\",\n           \"action\": \"tap\",\n-          \"desc\": \"Account\"\n+          \"desc\": \"Account\",\n+          \"after\": 1500\n         },\n         {\n           \"name\": \"Account page shown\",\n",
+  "appliedAt": "2026-12-08T13:16:49.912Z"
+}

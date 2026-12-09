@@ -1,0 +1,17 @@
+{
+  "id": "event-checkout-scroll-to-total",
+  "caseIds": [
+    "c37462"
+  ],
+  "kind": "test",
+  "title": "Event checkout: scroll to Total Payable before reading it",
+  "failure": "C37462 step 24 \"Remember Total Payable\": no $ amount next to \"Total Payable\" on screen",
+  "why": "On the event checkout the order summary (lot, event, venue, check-in/out, parking window note) is taller than on hourly, so after Subtotal the Taxes row is cut by the bottom bar and Total Payable is below the fold. The Way+ discount had already been removed fine. The case now scrolls once before saving the total.",
+  "verified": "Not re-run (run each case once).",
+  "risk": "Test automation only, no product code. Roll back by reverse-applying the patch.",
+  "repo": "sr-test-hub",
+  "base": "main",
+  "status": "applied",
+  "patch": "diff --git a/a/cases/event-parking.json b/b/cases/event-parking.json\nindex a172f92..d3a329e 100644\n--- a/a/cases/event-parking.json\n+++ b/b/cases/event-parking.json\n@@ -958,6 +958,19 @@\n           \"optional\": true,\n           \"after\": 3000\n         },\n+        {\n+          \"name\": \"Scroll to the totals\",\n+          \"action\": \"swipe\",\n+          \"from\": [\n+            540,\n+            1600\n+          ],\n+          \"to\": [\n+            540,\n+            700\n+          ],\n+          \"ms\": 900\n+        },\n         {\n           \"name\": \"Remember Total Payable\",\n           \"action\": \"saveAmount\",\n",
+  "appliedAt": "2026-12-08T13:16:49.911Z"
+}

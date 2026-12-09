@@ -1,0 +1,1457 @@
+{
+  "suite": "airport-parking",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37227",
+      "name": "Verify airport search result count and prices match prod",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37227",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Run LAX search with identical dates on rewrite and prod",
+          "expected": "Both result lists shown"
+        },
+        {
+          "action": "Compare lot count, lot names and totals",
+          "expected": "Values match (allowing live inventory differences documented)"
+        }
+      ],
+      "expected": "Rewrite search results match prod.",
+      "automationNote": "Not automated: needs the same search on the prod app and a side-by-side comparison (possible later as an API parity check of the search call)."
+    },
+    {
+      "id": "c37234",
+      "name": "Verify sort by price low to high",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37234",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Open Sort and select 'Price: Low to High'",
+          "expected": "List re-orders"
+        },
+        {
+          "action": "Check first 5 totals",
+          "expected": "Ascending order"
+        }
+      ],
+      "expected": "Results sorted ascending by price.",
+      "automationNote": "Blocked: the Android app (newdev) has no Sort option. Filter has parking type, features, price range and amenities only. Check whether prod has Sort."
+    },
+    {
+      "id": "c37253",
+      "name": "Verify price breakdown on details",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37253",
+      "section": "Airport parking",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Tap price/info icon",
+          "expected": "Breakdown shows daily rate x days, taxes, fees, total"
+        },
+        {
+          "action": "Compare total with results card",
+          "expected": "Same total"
+        }
+      ],
+      "expected": "Breakdown is consistent with results price.",
+      "automationNote": "First results card: tap Total → Price Breakdown adds up to the card total; that card's Book Now → checkout lines add up to the same total.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember the first card total",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "cardTotal"
+        },
+        {
+          "name": "Tap Total on the card",
+          "action": "tap",
+          "text": "Total"
+        },
+        {
+          "name": "Price Breakdown shown",
+          "action": "expectScreen",
+          "text": "Price Breakdown"
+        },
+        {
+          "name": "Subtotal + fees = total = card total",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{cardTotal}}",
+          "minY": 1500,
+          "maxY": 2300
+        },
+        {
+          "name": "Close the breakdown",
+          "action": "back"
+        },
+        {
+          "name": "Book Now on the same card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout lines add up to Total Payable = card total",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{cardTotal}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37260",
+      "name": "Verify redemption steps on order details after booking",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37260",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Book a LAX lot",
+          "expected": "Booking confirmed"
+        },
+        {
+          "action": "Open order details",
+          "expected": "Same redemption steps shown with QR/barcode"
+        }
+      ],
+      "expected": "Order shows the same redemption steps.",
+      "automationNote": "Needs a paid booking, then Order details. To add after the first paid run (C37280) shows the confirmation and order screens."
+    },
+    {
+      "id": "c37263",
+      "name": "Verify free cancellation policy text",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37263",
+      "section": "Airport parking",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Open a lot with free cancellation",
+          "expected": "Policy text e.g. 'Free cancellation until 24 hours before check-in' shown"
+        },
+        {
+          "action": "Compare with prod",
+          "expected": "Same text"
+        }
+      ],
+      "expected": "Cancellation text matches prod.",
+      "automationNote": "Finds a LAX lot labelled \"Free Cancellation Available*\" and checks its details say the same. Comparing the wording with prod is not automated.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open a lot labelled Free Cancellation",
+          "action": "tap",
+          "text": "Free Cancellation Available",
+          "exact": false,
+          "scroll": 15,
+          "timeoutMs": 40000
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Cancellation policy section",
+          "action": "expectScreen",
+          "text": "Cancellation policy",
+          "scroll": 6
+        },
+        {
+          "name": "Policy says Free Cancellation",
+          "action": "expectScreen",
+          "text": "Free Cancellation Available",
+          "under": "Cancellation policy"
+        }
+      ]
+    },
+    {
+      "id": "c37264",
+      "name": "Verify non-refundable policy text",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37264",
+      "section": "Airport parking",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Open a non-refundable lot",
+          "expected": "'Non-refundable' label shown on results card and details"
+        }
+      ],
+      "expected": "Non-refundable lots are clearly labelled.",
+      "automationNote": "Needs a non-refundable lot in the LAX results (\"Not Cancelable*\"); fails if none is listed.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open a lot labelled Not Cancelable",
+          "action": "tap",
+          "text": "Not Cancelable",
+          "exact": false,
+          "scroll": 8
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Cancellation policy section",
+          "action": "expectScreen",
+          "text": "Cancellation policy",
+          "scroll": 6
+        },
+        {
+          "name": "Policy says Not Cancelable",
+          "action": "expectScreen",
+          "text": "Not Cancelable",
+          "under": "Cancellation policy"
+        }
+      ]
+    },
+    {
+      "id": "c37266",
+      "name": "Verify cancellation policy on checkout and confirmation",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37266",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Proceed to checkout",
+          "expected": "Same policy text shown"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Confirmation/order shows same policy"
+        }
+      ],
+      "expected": "Policy consistent across details, checkout and order.",
+      "automationNote": "Android checkout shows no cancellation policy text (only on lot details). Check with prod/design."
+    },
+    {
+      "id": "c37272",
+      "name": "Verify booking times stored and shown correctly when device is in another country",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37272",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; device time zone IST",
+      "manualSteps": [
+        {
+          "action": "Book LAX check-in tomorrow 09:00",
+          "expected": "Booking confirmed"
+        },
+        {
+          "action": "Open order details",
+          "expected": "09:00 PST shown, not converted to IST"
+        }
+      ],
+      "expected": "Order times are not shifted by device time zone.",
+      "automationNote": "Needs the phone time zone set to IST and a paid booking; not automated."
+    },
+    {
+      "id": "c37280",
+      "name": "Verify successful airport booking with saved card",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37280",
+      "section": "Airport parking",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Tap Book on a LAX lot",
+          "expected": "Checkout opens with dates, lot, price"
+        },
+        {
+          "action": "Select saved card and tap Pay",
+          "expected": "Payment processes"
+        },
+        {
+          "action": "Observe",
+          "expected": "Confirmation screen with booking ID and QR"
+        }
+      ],
+      "expected": "Booking completes and confirmation is shown.",
+      "pays": true,
+      "vars": {
+        "userId": 12119089
+      },
+      "retry": {
+        "when": "active booking",
+        "times": 3
+      },
+      "automationNote": "Pays with the saved test card (XXX-4242) on newdev. Started by a person from the hub, never on prod. The confirmation-screen check is added after the first paid run shows its texts.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout shows dates and price",
+          "action": "expectScreen",
+          "text": "Total Payable"
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "timeoutMs": 8000,
+          "scroll": 2
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ]
+    },
+    {
+      "id": "c37281",
+      "name": "Verify booking with new card",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37281",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "On checkout tap Add card",
+          "expected": "Card form opens"
+        },
+        {
+          "action": "Enter valid test card 4111 1111 1111 1111, future expiry, CVV, ZIP",
+          "expected": "Card accepted"
+        },
+        {
+          "action": "Pay",
+          "expected": "Booking confirmed"
+        }
+      ],
+      "expected": "New card booking succeeds.",
+      "automationNote": "Add New Payment is on the payment-method sheet. Needs typing a test card into the app and paying: to do with the card number from .env."
+    },
+    {
+      "id": "c37282",
+      "name": "Verify guest checkout prompts login/sign-up or guest details",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37282",
+      "preconditions": "Guest user, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "As guest tap Book",
+          "expected": "Login/sign-up or guest email form shown per prod"
+        },
+        {
+          "action": "Complete login",
+          "expected": "Returns to checkout with same lot/dates"
+        }
+      ],
+      "expected": "Guest flow returns to checkout without losing data.",
+      "automationNote": "Needs the app signed out; would sign testuser77 out of the phone for the other cases. Not automated yet."
+    },
+    {
+      "id": "c37283",
+      "name": "Verify declined card error",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37283",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Pay with a decline test card",
+          "expected": "Error 'Card declined' shown"
+        },
+        {
+          "action": "Observe",
+          "expected": "No booking created, user stays on checkout"
+        }
+      ],
+      "expected": "Declined payment shows error and no order.",
+      "automationNote": "Needs a decline test card number added to the allowed test cards, and a payment attempt."
+    },
+    {
+      "id": "c37285",
+      "name": "Verify promo code applies discount",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37285",
+      "section": "Airport parking",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results; valid promo code",
+      "manualSteps": [
+        {
+          "action": "Enter valid promo and Apply",
+          "expected": "Discount line shown, total reduced"
+        },
+        {
+          "action": "Pay",
+          "expected": "Confirmation total equals discounted total"
+        }
+      ],
+      "expected": "Promo applied correctly.",
+      "automationNote": "LAX airport checkout with CART5: accepted, “CART5” applied line, lines add up, total goes down. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the first cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember listing A total",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "a"
+        },
+        {
+          "name": "Book Now on listing A",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37286",
+      "name": "Verify invalid/expired promo code",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "airport",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37286",
+      "section": "Airport parking",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Enter 'INVALID123'",
+          "expected": "Error 'Invalid promo code'"
+        },
+        {
+          "action": "Enter an expired code",
+          "expected": "'Promo expired' message; total unchanged"
+        }
+      ],
+      "expected": "Invalid promos are rejected.",
+      "automationNote": "Invalid code only: the app says \"Oh no! This promo code does not exist\" (manual case expected \"Invalid promo code\"). The expired-code part needs a known expired promo code.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "payable"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code"
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type INVALID123",
+          "action": "type",
+          "value": "INVALID123",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply"
+        },
+        {
+          "name": "Rejected: code does not exist",
+          "action": "expectScreen",
+          "text": "promo code does not exist"
+        },
+        {
+          "name": "Close the keyboard",
+          "action": "back"
+        },
+        {
+          "name": "Close promo sheet",
+          "action": "back"
+        },
+        {
+          "name": "Close payment sheet",
+          "action": "back"
+        },
+        {
+          "name": "Back on checkout",
+          "action": "expectScreen",
+          "text": "Total Payable"
+        },
+        {
+          "name": "Total unchanged",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{payable}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37287",
+      "name": "Verify Way Wallet/credits applied at checkout",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37287",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results; Way Wallet balance > 0",
+      "manualSteps": [
+        {
+          "action": "Toggle wallet credit on",
+          "expected": "Credit deducted from total"
+        },
+        {
+          "action": "Pay",
+          "expected": "Confirmation shows credit used and remaining card charge"
+        }
+      ],
+      "expected": "Wallet credits apply correctly.",
+      "automationNote": "Results show \"Use Way Wallet balance - $3.93\", but checkout has no wallet toggle. Needs a paid run to check the credit applies."
+    },
+    {
+      "id": "c37288",
+      "name": "Verify vehicle details selection on checkout",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37288",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Tap Vehicle",
+          "expected": "Saved vehicles list"
+        },
+        {
+          "action": "Add new vehicle (make, model, plate)",
+          "expected": "Saved and selected"
+        }
+      ],
+      "expected": "Vehicle can be selected/added.",
+      "automationNote": "Android checkout has no Vehicle section. Check with prod/design."
+    },
+    {
+      "id": "c37290",
+      "name": "Verify checkout totals match listing details and prod",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37290",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Compare checkout subtotal, taxes, fees, total with details",
+          "expected": "Match"
+        },
+        {
+          "action": "Compare same lot/dates checkout on prod",
+          "expected": "Match"
+        }
+      ],
+      "expected": "Checkout pricing matches details and prod.",
+      "automationNote": "Details vs checkout is covered by C37253; the prod comparison is not automated."
+    },
+    {
+      "id": "c37291",
+      "name": "Verify price change between details and payment",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37291",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Open checkout, then change lot rate in admin",
+          "expected": "Rate updated"
+        },
+        {
+          "action": "Tap Pay",
+          "expected": "Price-change notice shown with new total before charge (prod parity)"
+        }
+      ],
+      "expected": "User is informed of price change before charging.",
+      "automationNote": "Needs a rate change in the admin panel during checkout; not automated."
+    },
+    {
+      "id": "c37292",
+      "name": "Verify double-tap on Pay creates only one booking",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37292",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Double-tap Pay quickly",
+          "expected": "One payment request processed"
+        },
+        {
+          "action": "Check My Orders",
+          "expected": "Single new order"
+        }
+      ],
+      "expected": "No duplicate bookings.",
+      "automationNote": "Needs a paid run with a double tap on Checkout and a My Orders check."
+    },
+    {
+      "id": "c37293",
+      "name": "Verify confirmation email and order in My Orders",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37293",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Airport search for LAX with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Complete booking",
+          "expected": "Confirmation screen"
+        },
+        {
+          "action": "Check email",
+          "expected": "Confirmation email with booking ID, lot, dates, total"
+        },
+        {
+          "action": "Open My Orders",
+          "expected": "Order listed under Upcoming"
+        }
+      ],
+      "expected": "Booking appears in email and My Orders.",
+      "automationNote": "Needs a paid run; the email part would read the yopmail inbox. To add after C37280."
+    },
+    {
+      "id": "c37297",
+      "name": "Gap Check: Are taxes/fees calculated by ms-orders identical to legacy for all airport lots?",
+      "type": "manual",
+      "section": "Airport parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37297",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Compare checkout totals for 10 lots across 3 airports",
+          "expected": "Note mismatches"
+        },
+        {
+          "action": "Confirm with dev expected tolerance/rules",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Tax/fee parity expectation confirmed.",
+      "automationNote": "Investigation (10 lots × 3 airports vs legacy), better as an API parity check than an app test."
+    }
+  ]
+}

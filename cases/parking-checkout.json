@@ -1,0 +1,380 @@
+{
+  "suite": "parking-checkout",
+  "description": "Parking checkout, end to end, in the browser and in the Android app at the same time (newdev). Fully automated: the hub fills the test data and the sandbox test card from .env (SR_TEST_*), presses Checkout, checks the order calls, and queues a DB check. Card steps run only on non-prod environments that allow writes, and only with a published test card number.",
+  "cases": [
+    {
+      "id": "web-parking-checkout",
+      "name": "Web: parking checkout (testuser77, signed in) on desktop Chrome",
+      "type": "web",
+      "tags": [
+        "checkout",
+        "parking"
+      ],
+      "vars": {
+        "lotId": 6438925,
+        "userId": 12119089
+      },
+      "notes": "Signs in as testuser77@yopmail.com (SR_TEST_EMAIL / SR_TEST_PASSWORD) and pays with that account's saved sandbox test card (4242), on a random day and 2-hour slot so it never overlaps an earlier test booking. The cart also carries the free 8 Benefits trial newdev adds by default.",
+      "steps": [
+        {
+          "name": "Open the lot page",
+          "action": "goto",
+          "path": "/parkingdetails/{{lotId}}/parking/"
+        },
+        {
+          "name": "Accept cookies",
+          "action": "click",
+          "selector": "button:has-text(\"Accept\"):visible",
+          "optional": true,
+          "timeoutMs": 6000
+        },
+        {
+          "name": "Lot loads from ms-listings",
+          "action": "expectCall",
+          "url": "/ms-listings/api/v1/listings/VendorLocation/{{lotId}}/details",
+          "anyTime": true
+        },
+        {
+          "name": "Open the date picker",
+          "action": "click",
+          "selector": ".dtbuton button:visible >> nth=0"
+        },
+        {
+          "name": "Next month (only near month end)",
+          "action": "click",
+          "selector": "button[aria-label=\"Next month\"]:visible",
+          "if": "{{nextMonth}}"
+        },
+        {
+          "name": "Park from: day {{inDay}}",
+          "action": "click",
+          "selector": ".ngb-dp-day:not(.disabled) .custom-day >> text=\"{{inDay}}\""
+        },
+        {
+          "name": "Park from: {{startTime}}",
+          "action": "click",
+          "selector": ".time-container button:visible >> text=\"{{startTime}}\""
+        },
+        {
+          "name": "Select check-out time",
+          "action": "click",
+          "selector": "button:has-text(\"Select check-out time\"):visible"
+        },
+        {
+          "name": "Park to: day {{inDay}}",
+          "action": "click",
+          "selector": ".ngb-dp-day:not(.disabled) .custom-day >> text=\"{{inDay}}\""
+        },
+        {
+          "name": "Park to: {{endTime}}",
+          "action": "click",
+          "selector": ".time-container button:visible >> text=\"{{endTime}}\""
+        },
+        {
+          "name": "Apply the dates",
+          "action": "click",
+          "selector": "button:text-is(\"Apply\"):visible"
+        },
+        {
+          "name": "Book Now",
+          "action": "click",
+          "selector": "button:has-text(\"Book Now\"):visible"
+        },
+        {
+          "name": "Cart created",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart$",
+          "method": "POST"
+        },
+        {
+          "name": "On the email step",
+          "action": "expectUrl",
+          "url": "/checkoutguest"
+        },
+        {
+          "name": "Email (SR_TEST_EMAIL)",
+          "action": "fill",
+          "selector": "#emailAdd",
+          "value": "{{env.SR_TEST_EMAIL}}"
+        },
+        {
+          "name": "Continue",
+          "action": "click",
+          "selector": "button:has-text(\"Continue\"):visible"
+        },
+        {
+          "name": "Account attached to the cart",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/update/cartuser$",
+          "method": "PUT"
+        },
+        {
+          "name": "Password (SR_TEST_PASSWORD from .env)",
+          "action": "fill",
+          "selector": "#password",
+          "secret": "SR_TEST_PASSWORD",
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Log in",
+          "action": "click",
+          "selector": "button:has-text(\"Login\"):visible"
+        },
+        {
+          "name": "Login accepted",
+          "action": "expectCall",
+          "url": "^/ms-auth/auth/login$",
+          "method": "POST"
+        },
+        {
+          "name": "On signed-in checkout",
+          "action": "expectUrl",
+          "url": "/checkout/$"
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectText",
+          "selector": ".dropdown-toggle:visible",
+          "text": "4242",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Billing address (test)",
+          "action": "fill",
+          "selector": "#address",
+          "value": "{{env.SR_TEST_ADDRESS}}"
+        },
+        {
+          "name": "Pick the first address suggestion (Radar)",
+          "action": "click",
+          "selector": "li.radar-autocomplete-results-item >> nth=0",
+          "timeoutMs": 8000
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "click",
+          "selector": "button:text-is(\"Checkout\"):visible",
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        },
+        {
+          "name": "Confirmation loads",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/users/orders/public/confirmation-details",
+          "timeoutMs": 20000
+        },
+        {
+          "name": "On the order-confirmed page",
+          "action": "expectUrl",
+          "url": "order-confirmed"
+        }
+      ],
+      "dbCheck": {
+        "note": "The cart made by Book Now is a tbl_order row (Pending) for testuser77 (user 12119089); paying turns it Confirmed.",
+        "sql": "SELECT o.ORD_DisplayOrderID, o.ORD_Service, o.ORD_Status, o.ORD_OrderStatus, o.ORD_AnonymousCheckout, o.ORD_platform, o.ORD_CreatedDateTime, o.ORD_OrderDateTime, i.ORI_EntityType, i.ORI_EntityID, i.ORI_Status, i.ORI_ItemPrice, i.ORI_StartDateTime, i.ORI_EndDateTime FROM WAY_PLATFORM.tbl_order o JOIN WAY_PLATFORM.tbl_order_item i ON i.ORI_ORD_OrderID = o.ORD_OrderID AND i.ORI_EntityType = 'VendorLocationService' WHERE o.ORD_VLO_VendorLocationID = {{lotId}} AND o.ORD_CreatedDateTime BETWEEN '{{since}}' AND '{{until}}' AND o.ORD_platform LIKE 'Windows%' AND o.ORD_USR_UserID = {{userId}} ORDER BY o.ORD_OrderID DESC LIMIT 1",
+        "expect": [
+          {
+            "path": "ORD_OrderStatus",
+            "op": "equals",
+            "value": "Confirmed"
+          },
+          {
+            "path": "ORD_Status",
+            "op": "equals",
+            "value": "Active"
+          },
+          {
+            "path": "ORD_Service",
+            "op": "equals",
+            "value": "Parking"
+          },
+          {
+            "path": "ORI_Status",
+            "op": "equals",
+            "value": "Active"
+          },
+          {
+            "path": "ORI_ItemPrice",
+            "op": "notNull"
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-parking-checkout",
+      "name": "App: parking checkout (LAX) in the Way app on the phone",
+      "retry": {
+        "when": "active booking",
+        "times": 3
+      },
+      "vars": {
+        "userId": 12119089
+      },
+      "type": "app",
+      "tags": [
+        "checkout",
+        "parking"
+      ],
+      "notes": "Runs as the account signed in to the dev app on the phone, paying with the sandbox test card saved on that account (shown as XXX-4242).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX"
+        },
+        {
+          "name": "Airport suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick LAX",
+          "action": "tap",
+          "text": "(LAX) Los Angeles International Airport"
+        },
+        {
+          "name": "Check-in day {{inDay}}",
+          "action": "tap",
+          "text": "{{inDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay}}",
+          "action": "tap",
+          "text": "{{outDay}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Saved test card is the payment method",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "timeoutMs": 8000,
+          "scroll": 2
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ],
+      "dbCheck": {
+        "note": "The Android order testuser77 (user 12119089, the account signed in on the phone) made during the run.",
+        "sql": "SELECT o.ORD_DisplayOrderID, o.ORD_Service, o.ORD_Status, o.ORD_OrderStatus, o.ORD_platform, o.ORD_AppVersion, o.ORD_VLO_VendorLocationID, o.ORD_LocationName, o.ORD_CreatedDateTime, o.ORD_OrderDateTime, i.ORI_EntityType, i.ORI_EntityID, i.ORI_Status, i.ORI_ItemPrice, i.ORI_StartDateTime, i.ORI_EndDateTime FROM WAY_PLATFORM.tbl_order o JOIN WAY_PLATFORM.tbl_order_item i ON i.ORI_ORD_OrderID = o.ORD_OrderID AND i.ORI_EntityType = 'VendorLocationService' WHERE o.ORD_CreatedDateTime BETWEEN '{{since}}' AND '{{until}}' AND o.ORD_platform = 'Android' AND o.ORD_Service = 'Parking' AND o.ORD_USR_UserID = {{userId}} ORDER BY o.ORD_OrderID DESC LIMIT 1",
+        "expect": [
+          {
+            "path": "ORD_OrderStatus",
+            "op": "equals",
+            "value": "Confirmed"
+          },
+          {
+            "path": "ORD_Status",
+            "op": "equals",
+            "value": "Active"
+          },
+          {
+            "path": "ORI_Status",
+            "op": "equals",
+            "value": "Active"
+          },
+          {
+            "path": "ORI_ItemPrice",
+            "op": "notNull"
+          }
+        ]
+      }
+    }
+  ]
+}

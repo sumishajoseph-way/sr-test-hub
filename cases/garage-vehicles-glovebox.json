@@ -1,0 +1,105 @@
+{
+  "suite": "garage-vehicles-glovebox",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38268",
+      "name": "Verify purchase car wash subscription for selected plate",
+      "type": "manual",
+      "section": "Garage, vehicles, glovebox",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38268",
+      "preconditions": "Logged-in user with 2+ vehicles in Garage, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Car wash",
+          "expected": "Select location/plan → Select vehicle plate → Pay"
+        },
+        {
+          "action": "Success; Garage vehicle shows membership"
+        }
+      ],
+      "expected": "Subscription linked to plate.",
+      "automationNote": "Not automated: buys a recurring car wash subscription (real dev charge each month on testuser77). Run only with the user's OK."
+    },
+    {
+      "id": "c38270",
+      "name": "Verify duplicate subscription for same plate at same location blocked",
+      "type": "manual",
+      "section": "Garage, vehicles, glovebox",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38270",
+      "preconditions": "Logged-in user with 2+ vehicles in Garage, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Purchase same plan same plate",
+          "expected": "Error 'Vehicle already has active membership'"
+        }
+      ],
+      "expected": "Duplicate blocked.",
+      "automationNote": "Not automated: needs an active car wash subscription on a plate (after C38268)."
+    },
+    {
+      "id": "c38282",
+      "name": "Verify shared link expiry/access control (if link-based)",
+      "type": "manual",
+      "section": "Garage, vehicles, glovebox",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38282",
+      "preconditions": "Logged-in user with 2+ vehicles in Garage, iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Share link",
+          "expected": "Open after expiry or after document deleted → Access denied"
+        }
+      ],
+      "expected": "Shared access controlled.",
+      "automationNote": "Not automated: needs a shared Glove Box link and waiting for its expiry."
+    },
+    {
+      "id": "c38285",
+      "name": "Gap Check: Are glovebox documents encrypted at rest and are shared links time-limited?",
+      "type": "manual",
+      "section": "Garage, vehicles, glovebox",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38285",
+      "preconditions": "N/A - product/dev confirmation",
+      "manualSteps": [
+        {
+          "action": "Confirm storage encryption and link TTL with dev/security",
+          "expected": "Outcome confirmed and noted in test notes"
+        },
+        {
+          "action": "Document in test notes",
+          "expected": "Outcome confirmed and noted in test notes"
+        }
+      ],
+      "expected": "Security behaviour confirmed (SOC2).",
+      "automationNote": "Gap check for dev/security (encryption at rest, link TTL); not a phone run."
+    }
+  ]
+}

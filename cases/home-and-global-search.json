@@ -1,0 +1,164 @@
+{
+  "suite": "home-and-global-search",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37139",
+      "name": "Verify back/cancel from search screen returns to Home without performing a search",
+      "type": "app",
+      "section": "Home & global search",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "search",
+        "automated"
+      ],
+      "testCaseId": "C37139",
+      "preconditions": "Guest user, iOS & Android, app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open search screen and type 'LAX'",
+          "expected": "Suggestions are shown"
+        },
+        {
+          "action": "Tap back (Android) / Cancel (iOS)",
+          "expected": "Search screen closes"
+        },
+        {
+          "action": "Observe Home",
+          "expected": "Home is displayed, no search results page opened, typed text is not persisted in the bar"
+        }
+      ],
+      "expected": "User returns to Home with no search triggered.",
+      "automationNote": "Parking → Hourly → search box → type LAX → suggestions show → back (closes the keyboard) → back: the search overlay closes and the Parking home tabs show, without opening results.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking",
+          "exact": true
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "idMatch": "parking_search_home_tab_hourly_button$"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "idMatch": "parking_search_home_query_input$"
+        },
+        {
+          "name": "Type LAX",
+          "action": "type",
+          "value": "LAX",
+          "clear": true
+        },
+        {
+          "name": "Suggestions shown",
+          "action": "expectScreen",
+          "idMatch": "parking_search_home_overlay_suggestion_0_cell$"
+        },
+        {
+          "name": "Back (closes the keyboard)",
+          "action": "back"
+        },
+        {
+          "name": "Back (closes the search)",
+          "action": "back"
+        },
+        {
+          "name": "Let it settle",
+          "action": "wait",
+          "ms": 1200
+        },
+        {
+          "name": "Search overlay closed",
+          "action": "expectScreen",
+          "idMatch": "parking_search_home_suggestion_overlay$",
+          "absent": true,
+          "timeoutMs": 4000
+        },
+        {
+          "name": "Parking tabs shown",
+          "action": "expectScreen",
+          "idMatch": "parking_search_home_tab_airport_button$"
+        },
+        {
+          "name": "No results opened",
+          "action": "expectScreen",
+          "idMatch": "parking_search_results_screen$",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "c37157",
+      "name": "Verify monthly autosuggest result list parity with prod",
+      "type": "manual",
+      "section": "Home & global search",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37157",
+      "preconditions": "Guest user, iOS & Android, app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select Monthly tab and type 'Boston'",
+          "expected": "Suggestions displayed"
+        },
+        {
+          "action": "Repeat on prod app/www.way.com",
+          "expected": "Suggestions displayed"
+        },
+        {
+          "action": "Compare",
+          "expected": "Same entries, order and secondary text"
+        }
+      ],
+      "expected": "Monthly suggestions match prod for the same input.",
+      "automationNote": "Not automated: prod comparison (www.way.com / prod app) of Monthly autosuggest for \"Boston\"."
+    },
+    {
+      "id": "c37205",
+      "name": "Verify adding favourite from search results card",
+      "type": "manual",
+      "section": "Home & global search",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37205",
+      "preconditions": "Logged-in user, iOS & Android, Service Rewrite build",
+      "manualSteps": [
+        {
+          "action": "Open hourly results",
+          "expected": "Cards with heart icons shown"
+        },
+        {
+          "action": "Tap heart on a card",
+          "expected": "Heart filled"
+        },
+        {
+          "action": "Open Favourites",
+          "expected": "Item present"
+        }
+      ],
+      "expected": "Favouriting from results works.",
+      "automationNote": "Blocked on Android as written: hourly result cards (Times Square) have no favourite/heart icon. Check whether favourites moved to the lot page; Account → My Favorites exists."
+    }
+  ]
+}

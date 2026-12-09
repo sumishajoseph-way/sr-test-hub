@@ -1,0 +1,206 @@
+{
+  "suite": "oil-change-auto-repair",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37791",
+      "name": "Verify cart totals match prod (Prod parity)",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37791",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Build same cart on prod and rewrite",
+          "expected": "Compare subtotal, tax, fees, discounts, total → Identical"
+        }
+      ],
+      "expected": "Cart totals equal prod.",
+      "automationNote": "Not automated: prod comparison of the cart. Auto Repair on Android is a WebView the phone lane cannot read."
+    },
+    {
+      "id": "c37801",
+      "name": "Verify creating an oil change appointment",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37801",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Select slot",
+          "expected": "Review shows shop, service, vehicle, date/time, total"
+        },
+        {
+          "action": "Tap Confirm & Pay",
+          "expected": "Confirmation screen with appointment ID"
+        },
+        {
+          "action": "Check email",
+          "expected": "Confirmation email received"
+        }
+      ],
+      "expected": "Appointment created and confirmed.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    },
+    {
+      "id": "c37804",
+      "name": "Verify payment decline on booking",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37804",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved; card declines",
+      "manualSteps": [
+        {
+          "action": "Use decline card",
+          "expected": "Error 'Payment declined'; no appointment created"
+        }
+      ],
+      "expected": "No booking on failed payment.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    },
+    {
+      "id": "c37806",
+      "name": "Verify double-tap Confirm creates one appointment",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37806",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Double-tap Confirm",
+          "expected": "Single appointment and single charge"
+        }
+      ],
+      "expected": "Idempotent booking.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    },
+    {
+      "id": "c37807",
+      "name": "Verify promo code applied at appointment checkout",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37807",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved",
+      "manualSteps": [
+        {
+          "action": "Enter valid promo",
+          "expected": "Discount line applied, total reduced"
+        },
+        {
+          "action": "Enter invalid promo",
+          "expected": "'Invalid code' error"
+        }
+      ],
+      "expected": "Promo validation works.",
+      "automationNote": "Use CART5 (if valid for appointments)."
+    },
+    {
+      "id": "c37814",
+      "name": "Verify cancelling an upcoming appointment",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37814",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); vehicle saved in profile; valid payment card saved; user has an upcoming oil change appointment",
+      "manualSteps": [
+        {
+          "action": "Open appointment",
+          "expected": "Cancel → Confirmation with refund info"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Status Cancelled; moves to Past; refund initiated; cancellation email received"
+        }
+      ],
+      "expected": "Appointment cancelled with refund.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    },
+    {
+      "id": "c37816",
+      "name": "Verify cancel within cutoff window",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37816",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); appointment within cancellation cutoff",
+      "manualSteps": [
+        {
+          "action": "Attempt cancel within cutoff (e.g. <2 hrs)",
+          "expected": "Disabled or partial refund message per prod"
+        }
+      ],
+      "expected": "Cancellation policy enforced.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    },
+    {
+      "id": "c37817",
+      "name": "Verify completed appointment cannot be cancelled",
+      "type": "manual",
+      "section": "Oil change / Auto repair",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37817",
+      "preconditions": "Logged-in user; iOS & Android app on Service Rewrite build (newqa); completed appointment",
+      "manualSteps": [
+        {
+          "action": "Open past completed appointment",
+          "expected": "Cancel action hidden"
+        }
+      ],
+      "expected": "Invalid status change blocked.",
+      "automationNote": "Not on the phone lane: Auto Repair on Android is a WebView (webView_repair_maintenance) whose contents uiautomator cannot read, so steps cannot find its buttons. Automate on the web lane (same pages) instead."
+    }
+  ]
+}

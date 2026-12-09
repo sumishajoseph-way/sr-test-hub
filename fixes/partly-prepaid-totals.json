@@ -1,0 +1,17 @@
+{
+  "id": "partly-prepaid-totals",
+  "caseIds": [
+    "c37501"
+  ],
+  "kind": "test",
+  "title": "Cruise totals: leave out \"Total payable now\" and \"Pay at parking lot\" when adding up",
+  "failure": "C37501 step 21: $489.65 + $58.96 + $146.90 = $695.51, but the total shows $401.71",
+  "why": "Premier Cruise Port of Miami is partly prepaid: checkout shows \"Total payable now\" and \"Pay at parking lot\" under the lines. The check added those too and took \"Pay at parking lot\" as the total. The app is right ($489.65 + $58.96 = $548.61 Total Payable). The check now skips those two rows and reads the band up to \"Total Payable\" wherever the page is scrolled.",
+  "verified": "2026-12-08 on the phone against newdev: C37501 passes up to the pay step.",
+  "risk": "Test automation only, no product code. Roll back by restoring the case files from the patch.",
+  "repo": "sr-test-hub",
+  "base": "main",
+  "status": "applied",
+  "patch": "diff --git a/a/cases/cruise-port-parking.json b/b/cases/cruise-port-parking.json\nindex 55dc16d..f688378 100644\n--- a/a/cases/cruise-port-parking.json\n+++ b/b/cases/cruise-port-parking.json\n@@ -159,8 +159,11 @@\n           \"action\": \"expectAmounts\",\n           \"check\": \"sum\",\n           \"min\": 3,\n-          \"minY\": 1150,\n-          \"maxY\": 1700\n+          \"exclude\": [\n+            \"Total payable now\",\n+            \"Pay at parking lot\"\n+          ],\n+          \"to\": \"Total Payable\"\n         },\n         {\n           \"name\": \"Saved test card selected\",\n",
+  "appliedAt": "2026-12-08T12:38:18.799Z"
+}

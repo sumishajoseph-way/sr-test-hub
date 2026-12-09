@@ -1,0 +1,1714 @@
+{
+  "suite": "monthly-parking",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37367",
+      "name": "Verify monthly results map view and pins show monthly price",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "monthly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37367",
+      "section": "Monthly parking",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Run a monthly search",
+          "expected": "List shown"
+        },
+        {
+          "action": "Tap Map toggle",
+          "expected": "Pins show monthly price (e.g. $250/mo)"
+        },
+        {
+          "action": "Tap a pin",
+          "expected": "Preview card opens; tap it → Details screen"
+        }
+      ],
+      "expected": "Map pins and preview reflect monthly prices and navigate correctly.",
+      "automationNote": "Map pins carry prices (the monthly total rounded, e.g. \"$386\", with no \"/mo\"); tapping a pin selects it and the list shows lots; a lot opens to its details. Which pin belongs to which card is not exposed by the app.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "Map markers shown",
+          "action": "expectScreen",
+          "desc": "Map Marker"
+        },
+        {
+          "name": "Pins carry prices",
+          "action": "expectScreen",
+          "match": "^\\$\\d+$",
+          "maxY": 120
+        },
+        {
+          "name": "Tap a pin",
+          "action": "tap",
+          "desc": "Map Marker"
+        },
+        {
+          "name": "A lot card shown",
+          "action": "expectScreen",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Book Now on details",
+          "action": "expectScreen",
+          "text": "Book Now",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "c37368",
+      "name": "Verify monthly sort by price and distance",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37368",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Sort by 'Price: Low to High'",
+          "expected": "Monthly prices non-decreasing"
+        },
+        {
+          "action": "Sort by 'Distance'",
+          "expected": "Distances non-decreasing"
+        }
+      ],
+      "expected": "Price: Low to High' lists monthly prices in non-decreasing order; 'Distance' lists distances in non-decreasing order.",
+      "automationNote": "Blocked like Airport C37234: the Android Filter has no Sort option."
+    },
+    {
+      "id": "c37375",
+      "name": "Verify (Prod parity) monthly search results match www.way.com",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37375",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search 'Downtown Chicago' monthly with start date D in app",
+          "expected": "Note count and top 5 prices"
+        },
+        {
+          "action": "Run same search on www.way.com monthly",
+          "expected": "Compare"
+        }
+      ],
+      "expected": "Listings and monthly prices match prod.",
+      "automationNote": "Needs the same search on www.way.com (prod) to compare."
+    },
+    {
+      "id": "c37377",
+      "name": "Verify switching plan options on details updates price",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "monthly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37377",
+      "section": "Monthly parking",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On details select '24/7' plan",
+          "expected": "Price e.g. $300/mo"
+        },
+        {
+          "action": "Select 'Weekdays' plan",
+          "expected": "Price updates e.g. $220/mo"
+        }
+      ],
+      "expected": "Price updates according to plan selected.",
+      "automationNote": "Lot details list the plans (parking types, e.g. Covered Valet $375 / Covered Valet + SUV $475); picking another plan re-checks availability and raises the Total. The app has no \"24/7\" vs \"Weekdays\" plans on these lots. Assumes plans are listed cheapest first, as seen.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Remember the total",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "before"
+        },
+        {
+          "name": "Show the plans",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Pick another plan (the last one on screen)",
+          "action": "tap",
+          "match": "^\\$[\\d,]+\\.\\d\\d$",
+          "minY": 250,
+          "maxY": 1950,
+          "index": -1
+        },
+        {
+          "name": "Availability re-checked",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/checkItemAvailability",
+          "method": "POST"
+        },
+        {
+          "name": "Total went up",
+          "action": "expectAmounts",
+          "minY": 2000,
+          "maxY": 2090,
+          "greaterThan": "{{before}}"
+        }
+      ]
+    },
+    {
+      "id": "c37378",
+      "name": "Verify first-month prorated price is displayed when start date is mid-month",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "monthly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37378",
+      "section": "Monthly parking",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search with start date on the 15th",
+          "expected": "Open listing"
+        },
+        {
+          "action": "Check price breakdown",
+          "expected": "Prorated first month amount shown per policy (or full month if listing is anniversary-billed)"
+        }
+      ],
+      "expected": "First-month charge reflects listing's billing rule, matching prod.",
+      "automationNote": "Starting mid-month: details say \"Booking effective from selected date … to the end of the month\", checkout ends on the last day of the month and adds up. FINDING: the first month is not prorated: checkout charges the full plan price (e.g. $375 for Dec 08–31). Confirm the rule with product (see gap check C37420).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Effective to the end of the month",
+          "action": "expectScreen",
+          "text": "Booking effective from selected date",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Start date shown",
+          "action": "expectScreen",
+          "match": "^\\w{3} \\d\\d \\d{4}$",
+          "under": "Start date"
+        },
+        {
+          "name": "Ends on the last day of the month",
+          "action": "expectScreen",
+          "match": "^\\w{3} (28|29|30|31) \\d{4}$",
+          "under": "End date"
+        },
+        {
+          "name": "Subtotal + taxes/fees = Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37382",
+      "name": "Verify end-to-end monthly booking with saved card",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "monthly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37382",
+      "section": "Monthly parking",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open monthly listing and tap Book",
+          "expected": "Checkout shows listing, start date, plan, vehicle, payment"
+        },
+        {
+          "action": "Verify breakdown",
+          "expected": "First month, fees/taxes, total due today, recurring amount and next billing date"
+        },
+        {
+          "action": "Accept monthly terms checkbox and tap Pay",
+          "expected": "Confirmation with booking ID"
+        },
+        {
+          "action": "Open My Bookings > Monthly",
+          "expected": "New active subscription listed"
+        }
+      ],
+      "expected": "Monthly subscription created; confirmation email received; auto-renew ON by default (per prod).",
+      "automationNote": "Pays (sandbox test card): runs only when you start it. Checks the checkout (plan, dates, lines add up, saved card, auto-renew note) then taps Checkout. The app shows no vehicle, terms checkbox, recurring amount or next billing date on monthly checkout. The My Orders check is blocked: Orders asks for a phone number first.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Monthly plan line",
+          "action": "expectScreen",
+          "match": "\\(Monthly\\)$"
+        },
+        {
+          "name": "Start date shown",
+          "action": "expectScreen",
+          "match": "^\\w{3} \\d\\d \\d{4}$",
+          "under": "Start date"
+        },
+        {
+          "name": "End date shown",
+          "action": "expectScreen",
+          "match": "^\\w{3} \\d\\d \\d{4}$",
+          "under": "End date"
+        },
+        {
+          "name": "Subtotal + taxes/fees = Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "to": "Total Payable"
+        },
+        {
+          "name": "Auto-renew note",
+          "action": "expectScreen",
+          "text": "Auto renew",
+          "exact": false
+        },
+        {
+          "name": "Saved card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 1
+        },
+        {
+          "name": "Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed",
+          "action": "expectCall",
+          "url": "/ms-(orders|payments)/.*checkout",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ]
+    },
+    {
+      "id": "c37383",
+      "name": "Verify guest is asked to log in before monthly checkout",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37383",
+      "preconditions": "Guest user; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "As guest tap Book",
+          "expected": "Login/Sign-up prompt"
+        },
+        {
+          "action": "Log in",
+          "expected": "Back on checkout with same listing, plan and start date"
+        }
+      ],
+      "expected": "Context preserved after login.",
+      "automationNote": "Needs the app signed out; would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c37385",
+      "name": "Verify adding a new vehicle during monthly checkout",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37385",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Tap Vehicle > Add New",
+          "expected": "Form opens"
+        },
+        {
+          "action": "Enter make/model/color/plate/state and Save",
+          "expected": "Vehicle selected on checkout"
+        }
+      ],
+      "expected": "Vehicle saved and linked to subscription.",
+      "automationNote": "Monthly checkout on Android shows no Vehicle section (Times Square lots). Check whether prod asks for one."
+    },
+    {
+      "id": "c37386",
+      "name": "Verify additional info required by listing is collected (e.g. driver licence / access card)",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37386",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout for a listing requiring extra info",
+          "expected": "Required fields shown"
+        },
+        {
+          "action": "Leave blank and tap Pay",
+          "expected": "Field validations shown"
+        },
+        {
+          "action": "Fill fields and Pay",
+          "expected": "Booking succeeds; info visible in order"
+        }
+      ],
+      "expected": "Listing-specific required fields are enforced and saved.",
+      "automationNote": "Needs a listing that asks for extra info (licence / access card)."
+    },
+    {
+      "id": "c37387",
+      "name": "Verify valid promo code on monthly checkout applies to first month only (or per promo rule)",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "monthly",
+        "parking",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37387",
+      "section": "Monthly parking",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Apply valid monthly promo",
+          "expected": "Discount line shown"
+        },
+        {
+          "action": "Verify recurring amount",
+          "expected": "Unchanged or discounted per promo configuration"
+        }
+      ],
+      "expected": "Promo application matches prod for first and recurring charges.",
+      "automationNote": "Monthly checkout with CART5: accepted, lines add up, total goes down. The checkout shows no recurring amount, so \"first month only\" cannot be checked in the app. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37388",
+      "name": "Verify declined card on monthly checkout",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37388",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select declined test card and tap Pay",
+          "expected": "Error 'Card declined'"
+        },
+        {
+          "action": "Check My Bookings",
+          "expected": "No subscription created"
+        }
+      ],
+      "expected": "No subscription or charge created on failed payment.",
+      "automationNote": "Needs a decline test card typed by a person."
+    },
+    {
+      "id": "c37389",
+      "name": "Verify expired saved card cannot be used for monthly",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37389",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select an expired saved card",
+          "expected": "Card flagged 'Expired' and Pay disabled or error on submit"
+        }
+      ],
+      "expected": "Expired cards are rejected for recurring billing.",
+      "automationNote": "Needs an expired saved card on the account."
+    },
+    {
+      "id": "c37390",
+      "name": "Verify double tap on Pay creates only one subscription",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37390",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Tap Pay twice quickly",
+          "expected": "Button disables after first tap"
+        },
+        {
+          "action": "Check bookings",
+          "expected": "One subscription; one charge"
+        }
+      ],
+      "expected": "Duplicate subscriptions are not created.",
+      "automationNote": "Pays; double tap on Checkout."
+    },
+    {
+      "id": "c37391",
+      "name": "Verify (Prod parity) monthly checkout totals match www.way.com",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37391",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout for listing X, plan P, start D in app",
+          "expected": "Note total due today and recurring amount"
+        },
+        {
+          "action": "Repeat on www.way.com prod",
+          "expected": "Compare"
+        }
+      ],
+      "expected": "Totals and recurring amount match prod.",
+      "automationNote": "Needs the same checkout on www.way.com (prod)."
+    },
+    {
+      "id": "c37392",
+      "name": "Verify monthly confirmation screen and pass",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37392",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "After payment view confirmation",
+          "expected": "Booking ID, listing, plan, start date, next billing date, vehicle, amount"
+        },
+        {
+          "action": "Tap View Pass",
+          "expected": "Access instructions/QR shown"
+        }
+      ],
+      "expected": "Confirmation and pass show accurate subscription data.",
+      "automationNote": "Needs a paid monthly booking (after C37382 runs)."
+    },
+    {
+      "id": "c37393",
+      "name": "Verify monthly subscriptions list displays active subscriptions",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37393",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open My Bookings > Monthly",
+          "expected": "List loads"
+        },
+        {
+          "action": "Inspect card",
+          "expected": "Listing name, plan, status Active, next billing date, monthly amount, auto-renew indicator"
+        }
+      ],
+      "expected": "Active subscriptions shown with correct details.",
+      "automationNote": "Needs an active subscription, and Orders asks testuser77 to add a phone number first (closing it goes back to Home)."
+    },
+    {
+      "id": "c37394",
+      "name": "Verify subscription detail screen",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37394",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Tap a subscription",
+          "expected": "Detail screen opens"
+        },
+        {
+          "action": "Verify",
+          "expected": "Start date, billing cycle, payment method, vehicle, invoices/payment history, auto-renew toggle, Cancel option"
+        }
+      ],
+      "expected": "Subscription detail matches data from prod/admin.",
+      "automationNote": "Needs an active subscription; Orders is blocked by the phone-number prompt."
+    },
+    {
+      "id": "c37395",
+      "name": "Verify payment history / invoices for a monthly subscription",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37395",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open subscription > Payment History",
+          "expected": "Each billed month listed with date, amount, status"
+        },
+        {
+          "action": "Tap an invoice",
+          "expected": "Receipt shows breakdown"
+        }
+      ],
+      "expected": "Billing history is complete and accurate.",
+      "automationNote": "Needs a subscription with billed months."
+    },
+    {
+      "id": "c37396",
+      "name": "Verify cancelled and expired subscriptions shown under Past/Inactive",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37396",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open My Bookings > Monthly > Past",
+          "expected": "Cancelled/expired subscriptions listed with status label"
+        }
+      ],
+      "expected": "Inactive subscriptions are segregated with correct status.",
+      "automationNote": "Needs a cancelled or expired subscription."
+    },
+    {
+      "id": "c37398",
+      "name": "Verify updating payment card for an active subscription",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37398",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open subscription > Payment Method > Change",
+          "expected": "Card list"
+        },
+        {
+          "action": "Select a different card and Save",
+          "expected": "Success toast; new card shown"
+        },
+        {
+          "action": "Next renewal",
+          "expected": "Charged on new card"
+        }
+      ],
+      "expected": "Payment method updated for future renewals.",
+      "automationNote": "Needs an active subscription and a second card."
+    },
+    {
+      "id": "c37399",
+      "name": "Verify updating vehicle on an active subscription",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37399",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open subscription > Vehicle > Change",
+          "expected": "Select another vehicle and Save → New plate shown on subscription and pass"
+        }
+      ],
+      "expected": "Vehicle updated for subscription.",
+      "automationNote": "Needs an active subscription and a second vehicle."
+    },
+    {
+      "id": "c37401",
+      "name": "Verify (Prod parity) subscription list matches www.way.com account",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37401",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Log in to www.way.com with same user and open Monthly bookings",
+          "expected": "Note subscriptions"
+        },
+        {
+          "action": "Compare with app list",
+          "expected": "Same subscriptions, statuses and next billing dates"
+        }
+      ],
+      "expected": "App and web show identical subscription data.",
+      "automationNote": "Needs the same account on www.way.com (prod)."
+    },
+    {
+      "id": "c37402",
+      "name": "Verify turning auto-renewal OFF",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37402",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open active subscription with auto-renew ON",
+          "expected": "Toggle shown ON"
+        },
+        {
+          "action": "Turn toggle OFF",
+          "expected": "Confirmation dialog explaining subscription ends on current period end date"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Toggle OFF; status shows 'Ends on <date>'"
+        }
+      ],
+      "expected": "Auto-renew disabled; subscription remains active until period end; email sent.",
+      "automationNote": "Needs an active subscription."
+    },
+    {
+      "id": "c37403",
+      "name": "Verify turning auto-renewal back ON",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37403",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open subscription with auto-renew OFF",
+          "expected": "Toggle OFF"
+        },
+        {
+          "action": "Turn ON and confirm",
+          "expected": "Toggle ON; next billing date shown again"
+        }
+      ],
+      "expected": "Auto-renew re-enabled with correct next billing date.",
+      "automationNote": "Needs an active subscription with auto-renew off."
+    },
+    {
+      "id": "c37404",
+      "name": "Verify auto-renew state persists after app restart and across platforms",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37404",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Turn auto-renew OFF on iOS",
+          "expected": "Saved"
+        },
+        {
+          "action": "Kill and relaunch app",
+          "expected": "Still OFF"
+        },
+        {
+          "action": "Log in on Android and web",
+          "expected": "Shows OFF"
+        }
+      ],
+      "expected": "Auto-renew state is server-side and consistent.",
+      "automationNote": "Needs an active subscription; iOS and web parts are outside the Android lane."
+    },
+    {
+      "id": "c37405",
+      "name": "Verify renewal charge when auto-renewal is ON",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37405",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Use subscription whose next billing date is today (staging data)",
+          "expected": "Run/await renewal job"
+        },
+        {
+          "action": "Open payment history",
+          "expected": "New month charged; next billing date advanced by one month"
+        }
+      ],
+      "expected": "Renewal charges card and extends subscription.",
+      "automationNote": "Needs the renewal job run on a subscription due today."
+    },
+    {
+      "id": "c37406",
+      "name": "Verify subscription ends when auto-renewal is OFF at period end",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37406",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Set auto-renew OFF on a subscription ending today (staging)",
+          "expected": "Await period end job"
+        },
+        {
+          "action": "Open subscriptions list",
+          "expected": "Subscription moved to Past with status Expired; no charge"
+        }
+      ],
+      "expected": "No renewal charge; subscription expires.",
+      "automationNote": "Needs the period-end job."
+    },
+    {
+      "id": "c37410",
+      "name": "Verify cancelling an active monthly subscription",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37410",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open active subscription and tap Cancel Subscription",
+          "expected": "Cancellation policy and effective end date shown"
+        },
+        {
+          "action": "Select reason and confirm",
+          "expected": "Status changes to 'Cancelled' / 'Ends on <date>'"
+        },
+        {
+          "action": "Check email",
+          "expected": "Cancellation confirmation received"
+        }
+      ],
+      "expected": "Subscription cancelled per policy with correct end date.",
+      "automationNote": "Needs an active subscription; cancels it."
+    },
+    {
+      "id": "c37411",
+      "name": "Verify cancelling before start date gives full refund per policy",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37411",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open subscription whose start date is in the future",
+          "expected": "Tap Cancel"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Refund amount shown equals amount paid (per policy)"
+        },
+        {
+          "action": "Check payment history",
+          "expected": "Refund recorded"
+        }
+      ],
+      "expected": "Full refund issued for pre-start cancellation as on prod.",
+      "automationNote": "Needs a future-dated subscription; cancels it."
+    },
+    {
+      "id": "c37412",
+      "name": "Verify cancellation notice period is communicated (e.g. 30-day notice)",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37412",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Open an active subscription at a listing with 30-day notice",
+          "expected": "Tap Cancel"
+        },
+        {
+          "action": "Observe",
+          "expected": "Message shows last billing date and end date per notice period"
+        }
+      ],
+      "expected": "Notice period rules are shown and applied correctly.",
+      "automationNote": "Needs a listing with a notice period."
+    },
+    {
+      "id": "c37415",
+      "name": "Verify cancelling on the billing date",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37415",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Use subscription with next billing date today before the renewal job runs",
+          "expected": "Cancel"
+        },
+        {
+          "action": "Await renewal job",
+          "expected": "No new charge; subscription ends per policy"
+        }
+      ],
+      "expected": "No renewal charge after cancellation on billing day.",
+      "automationNote": "Needs the renewal job."
+    },
+    {
+      "id": "c37417",
+      "name": "Verify (Prod parity) cancellation refund amount matches prod rules",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37417",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Cancel an equivalent subscription on rewrite and on prod (or compare policy calculator)",
+          "expected": "Note refund and end date"
+        },
+        {
+          "action": "Compare",
+          "expected": "Identical outcome"
+        }
+      ],
+      "expected": "Refund and end date logic match prod.",
+      "automationNote": "Needs the same cancellation on prod."
+    },
+    {
+      "id": "c37420",
+      "name": "Gap Check: Confirm proration rule for mid-month start dates in ms-orders vs legacy",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37420",
+      "preconditions": "Logged-in user with saved vehicle and card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Book a monthly starting on the 17th on rewrite and prod",
+          "expected": "Compare first charge"
+        },
+        {
+          "action": "Confirm proration/anniversary rule with product",
+          "expected": "Rule documented"
+        }
+      ],
+      "expected": "Proration logic is agreed and matches prod.",
+      "automationNote": "Product question. Observed: a Dec 08 start ends Dec 31 and is charged the full plan price (no proration). See C37378."
+    },
+    {
+      "id": "c37421",
+      "name": "Gap Check: Confirm retry schedule and grace period after failed renewal",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37421",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Trigger a failed renewal",
+          "expected": "Observe retries and status timeline"
+        },
+        {
+          "action": "Confirm number of retries, interval and access suspension rule with dev",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Failed renewal handling is documented and matches prod.",
+      "automationNote": "Product/dev question, not a test run."
+    },
+    {
+      "id": "c37422",
+      "name": "Gap Check: Confirm whether turning auto-renew OFF and Cancel are distinct actions in the rewrite",
+      "type": "manual",
+      "section": "Monthly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37422",
+      "preconditions": "Logged-in user with at least one active monthly subscription; iOS & Android",
+      "manualSteps": [
+        {
+          "action": "Compare outcome of auto-renew OFF vs Cancel on rewrite and prod",
+          "expected": "Note status, refund and end date differences"
+        },
+        {
+          "action": "Confirm intended difference with product",
+          "expected": "Documented"
+        }
+      ],
+      "expected": "Behaviour of both actions is clearly defined and consistent with prod.",
+      "automationNote": "Product question, not a test run."
+    }
+  ]
+}

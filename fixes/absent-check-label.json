@@ -1,0 +1,17 @@
+{
+  "id": "absent-check-label",
+  "caseIds": [
+    "c37139"
+  ],
+  "kind": "test",
+  "title": "Failure message: name the element when an absent check uses idMatch",
+  "failure": "C37139 step 10: \"undefined\" is still on screen",
+  "why": "The \"still on screen\" message only looked at text, desc and match, so a check by id printed \"undefined\". It now falls back to idMatch / id, like the \"never appeared\" message already does. The C37139 failure itself is real app behaviour (see the case), not this.",
+  "verified": "node --check passes; message format only, no change to what passes or fails.",
+  "risk": "Test automation only, no product code. Roll back by reverse-applying the patch.",
+  "repo": "sr-test-hub",
+  "base": "main",
+  "status": "applied",
+  "patch": "diff --git a/a/src/lanes/app.js b/b/src/lanes/app.js\nindex cc1c40e..dcb4b0d 100644\n--- a/a/src/lanes/app.js\n+++ b/b/src/lanes/app.js\n@@ -393,7 +393,7 @@ async function act(serial, pkg, s, calls, since, vars = {}) {\n           first = false;\n           await sleep(500);\n         }\n-        throw new Error(`\"${s.text ?? s.desc ?? s.match}\" is still on screen; the screen shows: ${await screenShows(serial)}`);\n+        throw new Error(`\"${s.text ?? s.desc ?? s.match ?? s.idMatch ?? s.id}\" is still on screen; the screen shows: ${await screenShows(serial)}`);\n       }\n       while (Date.now() < end) {\n         if (find(await screenNodes(serial, { reuse: first }), { ...s, exact: s.exact ?? false })) return;\n",
+  "appliedAt": "2026-12-08T13:16:49.913Z"
+}

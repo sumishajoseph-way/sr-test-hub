@@ -1,0 +1,154 @@
+{
+  "suite": "profile-and-app-shell",
+  "description": "",
+  "cases": [
+    {
+      "id": "c38180",
+      "name": "Verify profile is fetched and displayed after email login",
+      "type": "app",
+      "section": "Profile & app shell",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "profile",
+        "automated"
+      ],
+      "testCaseId": "C38180",
+      "preconditions": "Registered user with complete profile",
+      "manualSteps": [
+        {
+          "action": "Log in with valid email/password",
+          "expected": "Login succeeds; Home shown"
+        },
+        {
+          "action": "Open Profile",
+          "expected": "Name, email, phone, profile picture, Way+ status shown"
+        }
+      ],
+      "expected": "Profile data matches account record.",
+      "automationNote": "Signed-in testuser77 (already logged in on the phone): Account shows the profile name, an email address and Edit Profile. The login half is not re-run (it would sign the phone out).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Let Home finish loading",
+          "action": "expectScreen",
+          "desc": "Account"
+        },
+        {
+          "name": "Settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Account tab",
+          "action": "tap",
+          "desc": "Account",
+          "after": 1500
+        },
+        {
+          "name": "Account page shown",
+          "action": "expectScreen",
+          "text": "My Way",
+          "exact": true
+        },
+        {
+          "name": "Profile card",
+          "action": "expectScreen",
+          "desc": "Profile Image"
+        },
+        {
+          "name": "Email shown",
+          "action": "expectScreen",
+          "match": "^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$"
+        },
+        {
+          "name": "Edit Profile",
+          "action": "expectScreen",
+          "desc": "Edit Profile"
+        }
+      ]
+    },
+    {
+      "id": "c38181",
+      "name": "Verify profile fetch after social login",
+      "type": "manual",
+      "section": "Profile & app shell",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38181",
+      "preconditions": "Registered Google/Apple sign-in user",
+      "manualSteps": [
+        {
+          "action": "Sign in with Google (Android) / Apple (iOS)",
+          "expected": "Success"
+        },
+        {
+          "action": "Open Profile",
+          "expected": "Name/email from account shown"
+        }
+      ],
+      "expected": "Social login loads correct profile.",
+      "automationNote": "Not automated: Google sign-in uses a real Google account; never used by the hub."
+    },
+    {
+      "id": "c38183",
+      "name": "Verify login with wrong password shows error and no profile fetch",
+      "type": "manual",
+      "section": "Profile & app shell",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38183",
+      "preconditions": "Registered user",
+      "manualSteps": [
+        {
+          "action": "Enter wrong password",
+          "expected": "Error 'Invalid credentials'; stays on login"
+        }
+      ],
+      "expected": "Invalid login is rejected.",
+      "automationNote": "Not automated: needs the phone signed out to try a wrong password; would sign testuser77 out for every other case."
+    },
+    {
+      "id": "c38184",
+      "name": "Verify expired session token redirects to login",
+      "type": "manual",
+      "section": "Profile & app shell",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C38184",
+      "preconditions": "Logged-in user, iOS & Android app on newqa build",
+      "manualSteps": [
+        {
+          "action": "Invalidate token (logout from web/all devices)",
+          "expected": "�"
+        },
+        {
+          "action": "Open Profile on app",
+          "expected": "Session expired message; redirect to login"
+        }
+      ],
+      "expected": "Expired sessions handled without crash.",
+      "automationNote": "Not automated: needs the session invalidated from web (\"log out of all devices\"), which signs the phone out."
+    }
+  ]
+}

@@ -1,0 +1,503 @@
+{
+  "suite": "cruise-port-parking",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37501",
+      "name": "Verify successful cruise booking with saved card",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cruise",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37501",
+      "section": "Cruise / Port parking",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Cruise search for PortMiami with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Tap Book",
+          "expected": "Checkout shows port, lot, dates, total"
+        },
+        {
+          "action": "Pay with saved card",
+          "expected": "Confirmation with booking ID and QR"
+        }
+      ],
+      "expected": "Cruise booking completes.",
+      "automationNote": "Pays (sandbox test card): runs only when you start it. Port of Miami search → first lot → checkout shows the port lot, dates, lines adding up and the saved card → Checkout. Confirmation (booking ID, QR) is not checked yet.",
+      "retry": {
+        "when": "active booking",
+        "times": 3
+      },
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Miami",
+          "action": "type",
+          "value": "Miami",
+          "clear": true
+        },
+        {
+          "name": "Port suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Port of Miami",
+          "action": "tap",
+          "text": "Port of Miami"
+        },
+        {
+          "name": "Check-in day {{inDay3}}",
+          "action": "tap",
+          "text": "{{inDay3}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay3}} (3 days: port lots have a minimum stay)",
+          "action": "tap",
+          "text": "{{outDay3}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Check-in date",
+          "action": "expectScreen",
+          "text": "Check-in",
+          "exact": true
+        },
+        {
+          "name": "Check-out date",
+          "action": "expectScreen",
+          "text": "Checkout",
+          "exact": true,
+          "index": 1
+        },
+        {
+          "name": "Lines add up to Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "exclude": [
+            "Total payable now",
+            "Pay at parking lot"
+          ],
+          "to": "Total Payable"
+        },
+        {
+          "name": "Saved test card selected",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "exact": false,
+          "timeoutMs": 8000,
+          "scroll": 2
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ]
+    },
+    {
+      "id": "c37504",
+      "name": "Verify declined card on cruise checkout",
+      "type": "manual",
+      "section": "Cruise / Port parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37504",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Cruise search for PortMiami with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Pay with decline test card",
+          "expected": "'Card declined' error, no order created"
+        }
+      ],
+      "expected": "Declined payment handled.",
+      "automationNote": "Needs a decline test card typed by a person (no card data in cases)."
+    },
+    {
+      "id": "c37505",
+      "name": "Verify promo code on cruise checkout",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "cruise",
+        "parking",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37505",
+      "section": "Cruise / Port parking",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Cruise search for PortMiami with valid future dates returns results; valid promo",
+      "manualSteps": [
+        {
+          "action": "Apply valid promo",
+          "expected": "Discount line and reduced total"
+        },
+        {
+          "action": "Pay",
+          "expected": "Confirmation reflects discount"
+        }
+      ],
+      "expected": "Promo applies to cruise booking.",
+      "automationNote": "Pays (sandbox test card): runs only when you start it. Port of Miami checkout (3 days) with CART5: accepted, lines add up, total goes down, then Checkout. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "retry": {
+        "when": "active booking",
+        "times": 3
+      },
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Airport & Cruise tab",
+          "action": "tap",
+          "text": "Airport &",
+          "exact": false
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Miami",
+          "action": "type",
+          "value": "Miami",
+          "clear": true
+        },
+        {
+          "name": "Port suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Port of Miami",
+          "action": "tap",
+          "text": "Port of Miami"
+        },
+        {
+          "name": "Check-in day {{inDay3}}",
+          "action": "tap",
+          "text": "{{inDay3}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Next",
+          "action": "tap",
+          "text": "Next"
+        },
+        {
+          "name": "Check-out day {{outDay3}} (3 days: port lots have a minimum stay)",
+          "action": "tap",
+          "text": "{{outDay3}}",
+          "maxY": 1350
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Open the first lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "exclude": [
+            "Total payable now",
+            "Pay at parking lot"
+          ],
+          "to": "Total Payable"
+        },
+        {
+          "name": "Press Checkout (pays with the saved test card)",
+          "action": "tap",
+          "text": "Checkout",
+          "index": -1,
+          "pays": true
+        },
+        {
+          "name": "Order placed (cart checkout call ok)",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/(public/)?cart/checkout$",
+          "method": "POST",
+          "timeoutMs": 30000
+        }
+      ]
+    },
+    {
+      "id": "c37507",
+      "name": "Verify cruise checkout total matches prod",
+      "type": "manual",
+      "section": "Cruise / Port parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37507",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Cruise search for PortMiami with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Compare checkout breakdown for same lot/dates on rewrite and prod",
+          "expected": "Match"
+        }
+      ],
+      "expected": "Totals match prod.",
+      "automationNote": "Needs the same lot and dates on www.way.com (prod) to compare."
+    },
+    {
+      "id": "c37508",
+      "name": "Verify double-tap on Pay in cruise checkout",
+      "type": "manual",
+      "section": "Cruise / Port parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37508",
+      "preconditions": "Logged-in user with saved card, iOS & Android, Service Rewrite build; Cruise search for PortMiami with valid future dates returns results",
+      "manualSteps": [
+        {
+          "action": "Double-tap Pay",
+          "expected": "Single order created"
+        }
+      ],
+      "expected": "No duplicate orders.",
+      "automationNote": "Pays twice-tap on Checkout; run by hand with the order count checked afterwards."
+    }
+  ]
+}

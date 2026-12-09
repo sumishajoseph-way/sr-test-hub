@@ -1,0 +1,1572 @@
+{
+  "suite": "hourly-parking",
+  "description": "",
+  "cases": [
+    {
+      "id": "c37309",
+      "name": "Verify listing card content on hourly results",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "hourly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37309",
+      "section": "Hourly parking",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search 'Times Square, New York'",
+          "expected": "Results list shown"
+        },
+        {
+          "action": "Inspect first card",
+          "expected": "Shows listing name, address/distance, rating, total price for selected window, amenities icons, and Book/Select button"
+        }
+      ],
+      "expected": "Each card shows name, distance, rating, and price consistent with prod app.",
+      "automationNote": "Times Square hourly results: a card shows the lot name, walk time, rating, a price and Book Now. Amenity icons have no text, so they are not checked.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Lot name",
+          "action": "expectScreen",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Walk time",
+          "action": "expectScreen",
+          "text": "min walk",
+          "exact": false
+        },
+        {
+          "name": "Rating",
+          "action": "expectScreen",
+          "match": "^\\d(\\.\\d)?\\(\\d+\\)$"
+        },
+        {
+          "name": "Price",
+          "action": "expectScreen",
+          "match": "^\\$[\\d,]+(\\.\\d\\d)?$",
+          "minY": 300
+        },
+        {
+          "name": "Book Now button",
+          "action": "expectScreen",
+          "text": "Book Now"
+        }
+      ]
+    },
+    {
+      "id": "c37310",
+      "name": "Verify (Prod parity) hourly results count and prices match www.way.com",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37310",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search 'Times Square, New York' for tomorrow 10:00 AM�2:00 PM in app",
+          "expected": "Note listing count and top 5 prices"
+        },
+        {
+          "action": "Run same search on www.way.com (prod)",
+          "expected": "Note listing count and top 5 prices"
+        },
+        {
+          "action": "Compare",
+          "expected": "Same listings and identical prices (allowing only live inventory differences)"
+        }
+      ],
+      "expected": "Listing set and prices match prod for identical search parameters.",
+      "automationNote": "Not automated: needs the same search on www.way.com (prod) and a comparison of counts and prices."
+    },
+    {
+      "id": "c37311",
+      "name": "Verify sold-out listings are shown as unavailable in results",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37311",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search a location/time where a known listing is sold out",
+          "expected": "Results load"
+        },
+        {
+          "action": "Locate sold-out listing",
+          "expected": "Shows 'Sold Out' label and Book button disabled or listing moved to bottom"
+        }
+      ],
+      "expected": "Sold-out listings cannot be booked from results; behaviour matches prod.",
+      "automationNote": "Needs a location/time with a known sold-out listing."
+    },
+    {
+      "id": "c37312",
+      "name": "Verify pagination/infinite scroll on hourly results",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37312",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search a dense area (e.g. 'Manhattan, NY')",
+          "expected": "First page of results shown"
+        },
+        {
+          "action": "Scroll to the bottom",
+          "expected": "Next set of listings loads with loader"
+        },
+        {
+          "action": "Continue scrolling",
+          "expected": "No duplicate listings appear"
+        }
+      ],
+      "expected": "All listings load progressively without duplicates.",
+      "automationNote": "Not automated: lots can repeat with different parking types, so \"no duplicates\" needs a rule for what counts as a duplicate."
+    },
+    {
+      "id": "c37314",
+      "name": "Verify modifying times from results refreshes prices",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37314",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Run search for 2 hrs",
+          "expected": "Note price of first listing"
+        },
+        {
+          "action": "Tap header, change end time to +4 hrs, tap Update",
+          "expected": "Results reload"
+        },
+        {
+          "action": "Compare price of same listing",
+          "expected": "Price updated for 4-hr duration"
+        }
+      ],
+      "expected": "Prices recalculate for the updated duration.",
+      "automationNote": "To do next: the results header opens the same time wheel used in C37333."
+    },
+    {
+      "id": "c37315",
+      "name": "Verify map view shows price pins for hourly listings",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "hourly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37315",
+      "section": "Hourly parking",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Run an hourly search and tap Map toggle",
+          "expected": "Map shown centred on search location"
+        },
+        {
+          "action": "Observe pins",
+          "expected": "Each pin shows total price; search location marker shown"
+        }
+      ],
+      "expected": "Map pins correspond to listings in the list with matching prices.",
+      "automationNote": "Checks the map has lot markers and price labels. Which price belongs to which pin is not exposed by the app.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Map markers shown",
+          "action": "expectScreen",
+          "desc": "Map Marker"
+        },
+        {
+          "name": "Pins carry prices",
+          "action": "expectScreen",
+          "match": "^\\$\\d+(\\.\\d\\d)?$",
+          "maxY": 120
+        }
+      ]
+    },
+    {
+      "id": "c37321",
+      "name": "Verify sort by Price Low to High",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37321",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Run hourly search",
+          "expected": "Results shown"
+        },
+        {
+          "action": "Open Sort and select 'Price: Low to High'",
+          "expected": "List reorders"
+        },
+        {
+          "action": "Check first 10 prices",
+          "expected": "Non-decreasing order"
+        }
+      ],
+      "expected": "Listings are sorted ascending by total price.",
+      "automationNote": "Blocked like Airport C37234: the Android Filter has no Sort option. Check whether prod has Sort."
+    },
+    {
+      "id": "c37332",
+      "name": "Verify slot price shown on details equals results card price",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "hourly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37332",
+      "section": "Hourly parking",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Note price of listing on results card",
+          "expected": "e.g. $24.00"
+        },
+        {
+          "action": "Open details",
+          "expected": "Price for selected window shows $24.00"
+        },
+        {
+          "action": "Proceed to Book",
+          "expected": "Checkout subtotal matches"
+        }
+      ],
+      "expected": "Slot price is consistent across results, details and checkout.",
+      "automationNote": "With \"View total price\" on: the first card total = checkout Total Payable, and Subtotal + Taxes and Fees add up to it. Details price is covered by C37333.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Remember the total next to the first Book Now",
+          "action": "saveAmount",
+          "near": "Book Now",
+          "var": "cardTotal"
+        },
+        {
+          "name": "That Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Subtotal + taxes/fees = Total Payable = card total",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{cardTotal}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37333",
+      "name": "Verify slot price updates when changing time on details",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "hourly",
+        "parking",
+        "automated"
+      ],
+      "testCaseId": "C37333",
+      "section": "Hourly parking",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On details tap date/time edit",
+          "expected": "Picker opens"
+        },
+        {
+          "action": "Change end time by +1 hour and confirm",
+          "expected": "Price refreshes with loader"
+        },
+        {
+          "action": "Verify new price",
+          "expected": "Reflects listing's hourly rate/rate table for 1 extra hour"
+        }
+      ],
+      "expected": "Price recalculates via slot price API for the new window.",
+      "automationNote": "Lot details: check-out moved 1 hour later with the time wheel → the app re-prices for the new window, and checkout adds up to the new details total. Some garages charge the same for 3 and 4 hours, so a higher price is not required.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Remember the total",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "before"
+        },
+        {
+          "name": "Tap the check-out time",
+          "action": "tap",
+          "match": "^\\d\\d:\\d\\d [AP]M$",
+          "row": "Check-out"
+        },
+        {
+          "name": "Time picker open",
+          "action": "expectScreen",
+          "text": "Confirm"
+        },
+        {
+          "name": "Hour +1 (wheel one notch)",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Confirm",
+          "action": "tap",
+          "text": "Confirm"
+        },
+        {
+          "name": "Re-priced for the new window",
+          "action": "expectCall",
+          "url": "^/ms-listings/api/v1/listings/VendorLocation/\\d+/details",
+          "method": "GET",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Check-out time shown",
+          "action": "expectScreen",
+          "match": "^\\d\\d:\\d\\d [AP]M$",
+          "row": "Check-out"
+        },
+        {
+          "name": "Remember the new total",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "after"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Checkout adds up to the new total",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "equals": "{{after}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37334",
+      "name": "Verify daily maximum rate is applied for long hourly windows",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37334",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open a listing with hourly rate and daily max (e.g. $8/hr, $30 daily max)",
+          "expected": "Rate info visible on details"
+        },
+        {
+          "action": "Set window 9:00 AM�9:00 PM same day",
+          "expected": "Price shows $30 (daily max), not $96"
+        }
+      ],
+      "expected": "Daily max cap is applied as on prod.",
+      "automationNote": "Needs a listing with a known hourly rate and daily maximum."
+    },
+    {
+      "id": "c37335",
+      "name": "Verify early-bird / special rate is applied when window qualifies",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37335",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open listing with early-bird rate (enter before 9 AM, exit by 7 PM)",
+          "expected": "Early-bird info shown"
+        },
+        {
+          "action": "Set window 8:00 AM�6:00 PM",
+          "expected": "Early-bird price shown with label"
+        },
+        {
+          "action": "Change entry to 10:00 AM",
+          "expected": "Regular rate applied"
+        }
+      ],
+      "expected": "Special rate rules applied correctly per window.",
+      "automationNote": "Needs a listing with an early-bird rate."
+    },
+    {
+      "id": "c37336",
+      "name": "Verify slot price for window crossing a rate-table boundary",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37336",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open listing with different weekday/weekend rates",
+          "expected": "Rates visible"
+        },
+        {
+          "action": "Set window Fri 8:00 PM�Sat 2:00 AM",
+          "expected": "Price calculated per rate rules; compare with prod web for same window"
+        }
+      ],
+      "expected": "Price matches prod for boundary-crossing window.",
+      "automationNote": "Needs a listing with weekday/weekend rates and a prod comparison."
+    },
+    {
+      "id": "c37338",
+      "name": "Verify end-to-end hourly booking with saved card",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37338",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Search, open listing and tap Book",
+          "expected": "Checkout opens with listing, date/time, vehicle, payment"
+        },
+        {
+          "action": "Confirm saved vehicle and saved card selected",
+          "expected": "Price breakdown shows subtotal, service fee, taxes, total"
+        },
+        {
+          "action": "Tap Pay/Reserve",
+          "expected": "Processing then Confirmation screen with booking ID and QR/parking pass"
+        },
+        {
+          "action": "Open My Bookings",
+          "expected": "New upcoming hourly booking listed"
+        }
+      ],
+      "expected": "Booking created successfully; confirmation email/push received; totals consistent.",
+      "automationNote": "Needs a paid booking (pays with the test card). Same flow as C37332 plus Checkout; to add with the confirmation checks."
+    },
+    {
+      "id": "c37339",
+      "name": "Verify guest is prompted to log in/sign up at checkout",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37339",
+      "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "As guest tap Book on a listing",
+          "expected": "Login/Sign-up prompt shown"
+        },
+        {
+          "action": "Log in with valid credentials",
+          "expected": "Returned to checkout with same listing and times retained"
+        }
+      ],
+      "expected": "Search context is preserved after login and checkout continues.",
+      "automationNote": "Needs the app signed out; would sign testuser77 out for the other cases."
+    },
+    {
+      "id": "c37340",
+      "name": "Verify adding a new vehicle during checkout",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37340",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On checkout tap Vehicle > Add New",
+          "expected": "Add vehicle form opens"
+        },
+        {
+          "action": "Enter make, model, color, plate 'TEST123', state",
+          "expected": "Save"
+        },
+        {
+          "action": "Return to checkout",
+          "expected": "New vehicle selected"
+        }
+      ],
+      "expected": "Newly added vehicle is saved to profile and used for booking.",
+      "automationNote": "Add Vehicle is under Vehicle Details on checkout (plate, make, state). Not automated yet: each run would add another vehicle to testuser77; needs a delete step or a fixed test plate rule."
+    },
+    {
+      "id": "c37341",
+      "name": "Verify adding a new card during checkout",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37341",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On checkout tap Payment > Add Card",
+          "expected": "Card form opens"
+        },
+        {
+          "action": "Enter test card 4111 1111 1111 1111, future expiry, CVV, ZIP",
+          "expected": "Save"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Booking succeeds with new card"
+        }
+      ],
+      "expected": "New card is tokenised, saved and charged correctly.",
+      "automationNote": "Needs typing a test card into the app and paying."
+    },
+    {
+      "id": "c37342",
+      "name": "Verify applying a valid promo code at checkout",
+      "type": "app",
+      "platforms": [
+        "android"
+      ],
+      "tags": [
+        "hourly",
+        "parking",
+        "promo",
+        "automated"
+      ],
+      "testCaseId": "C37342",
+      "section": "Hourly parking",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On checkout tap 'Apply Promo' and enter valid code",
+          "expected": "Discount line shown; total reduced"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Confirmation and receipt show discount"
+        }
+      ],
+      "expected": "Discount applied consistently in checkout, confirmation and receipt.",
+      "automationNote": "Times Square hourly checkout with CART5: accepted, lines add up, total goes down. The payment part is covered by the paying cases. CART5 is 5% off the subtotal (e.g. $26.00 → -$1.30).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Cards show totals",
+          "action": "expectScreen",
+          "text": "Total",
+          "exact": true
+        },
+        {
+          "name": "Book Now on the first card",
+          "action": "tap",
+          "text": "Book Now"
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Let the prices load",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "Way+ discount off (if shown: it blocks promo codes)",
+          "action": "tap",
+          "text": "Remove",
+          "row": "Way+ discount",
+          "optional": true,
+          "after": 3000
+        },
+        {
+          "name": "Remember Total Payable",
+          "action": "saveAmount",
+          "near": "Total Payable",
+          "var": "before"
+        },
+        {
+          "name": "Open payment method",
+          "action": "tap",
+          "text": "XXX-",
+          "exact": false,
+          "scroll": 2
+        },
+        {
+          "name": "I have a promo code",
+          "action": "tap",
+          "text": "I have a promo code",
+          "after": 1000
+        },
+        {
+          "name": "Promo code box",
+          "action": "tap",
+          "text": "Enter promo code"
+        },
+        {
+          "name": "Type {{env.TEST_PROMO_DEFAULT}}",
+          "action": "type",
+          "value": "{{env.TEST_PROMO_DEFAULT}}",
+          "clear": true
+        },
+        {
+          "name": "Apply",
+          "action": "tap",
+          "text": "Apply",
+          "exact": true
+        },
+        {
+          "name": "Discount accepted by the server",
+          "action": "expectCall",
+          "url": "^/ms-orders/v1/public/cart/discount$",
+          "method": "POST"
+        },
+        {
+          "name": "Sheet says \"{{env.TEST_PROMO_DEFAULT}}\" applied",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Back to checkout",
+          "action": "tap",
+          "text": "Next",
+          "exact": true
+        },
+        {
+          "name": "Promo line on checkout",
+          "action": "expectScreen",
+          "text": "{{env.TEST_PROMO_DEFAULT}}” applied",
+          "exact": false
+        },
+        {
+          "name": "Discount line, lines add up, total went down",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 4,
+          "lessThan": "{{before}}",
+          "to": "Total Payable"
+        }
+      ]
+    },
+    {
+      "id": "c37344",
+      "name": "Verify Way Bucks/wallet credit applied at checkout",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37344",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open Wallet and confirm Way Bucks balance > 0",
+          "expected": "Balance displayed"
+        },
+        {
+          "action": "Toggle 'Use Way Bucks' on checkout",
+          "expected": "Credit line deducted from total"
+        },
+        {
+          "action": "Complete booking",
+          "expected": "Wallet balance reduced by applied amount"
+        }
+      ],
+      "expected": "Wallet credit is applied and deducted correctly.",
+      "automationNote": "Needs a paid run; the wallet balance shows on results, checkout has no wallet toggle."
+    },
+    {
+      "id": "c37345",
+      "name": "Verify declined card shows error and no booking created",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37345",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select a test card that is declined (e.g. 4000 0000 0000 0002)",
+          "expected": "Tap Pay"
+        },
+        {
+          "action": "Observe",
+          "expected": "Error 'Your card was declined' shown; user stays on checkout"
+        },
+        {
+          "action": "Open My Bookings",
+          "expected": "No new booking"
+        }
+      ],
+      "expected": "Payment failure is surfaced and no order/charge is created.",
+      "automationNote": "Needs a decline test card added to the allowed test cards."
+    },
+    {
+      "id": "c37347",
+      "name": "Verify double tap on Pay does not create duplicate bookings",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37347",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "On checkout rapidly tap Pay twice",
+          "expected": "Button disables after first tap"
+        },
+        {
+          "action": "Open My Bookings",
+          "expected": "Exactly one new booking; card charged once"
+        }
+      ],
+      "expected": "Only one order and one charge are created.",
+      "automationNote": "Needs a paid run with a double tap on Checkout."
+    },
+    {
+      "id": "c37348",
+      "name": "Verify price change between details and checkout is handled",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37348",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout, then change listing price in admin (or sell out the slot)",
+          "expected": "Checkout still shows old price"
+        },
+        {
+          "action": "Tap Pay",
+          "expected": "App shows 'Price/availability has changed' with updated amount or sold-out message; no booking at stale price"
+        }
+      ],
+      "expected": "User is informed and must reconfirm; stale price is not charged.",
+      "automationNote": "Needs a price change in the admin panel during checkout."
+    },
+    {
+      "id": "c37349",
+      "name": "Verify (Prod parity) checkout price breakdown matches www.way.com",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37349",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open checkout for listing X, window W in app",
+          "expected": "Note subtotal, fees, taxes, total"
+        },
+        {
+          "action": "Open same on www.way.com prod checkout",
+          "expected": "Compare"
+        }
+      ],
+      "expected": "All price components and total are identical.",
+      "automationNote": "Needs the same checkout on www.way.com (prod)."
+    },
+    {
+      "id": "c37350",
+      "name": "Verify booking confirmation details and parking pass",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37350",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "After booking, view confirmation",
+          "expected": "Booking ID, listing name, address, start/end, vehicle, amount paid, instructions shown"
+        },
+        {
+          "action": "Tap 'View Pass'",
+          "expected": "QR/barcode and instructions displayed"
+        }
+      ],
+      "expected": "Confirmation and pass show correct booking data.",
+      "automationNote": "Needs a paid booking first."
+    },
+    {
+      "id": "c37351",
+      "name": "Verify editing start/end time of an upcoming hourly booking",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37351",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open My Bookings > Upcoming > hourly booking",
+          "expected": "Order details shown with Edit option"
+        },
+        {
+          "action": "Tap Edit and change end time +1 hr",
+          "expected": "New price and difference shown"
+        },
+        {
+          "action": "Confirm and pay difference",
+          "expected": "Booking updated; new times shown on order and pass"
+        }
+      ],
+      "expected": "Order is updated with new window and price difference charged once.",
+      "automationNote": "Needs an upcoming paid booking to edit."
+    },
+    {
+      "id": "c37352",
+      "name": "Verify editing to a shorter duration shows refund/credit",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37352",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open upcoming booking and tap Edit",
+          "expected": "Edit screen shows current window and price"
+        },
+        {
+          "action": "Reduce duration by 1 hr",
+          "expected": "Difference shown as refund/credit per policy"
+        },
+        {
+          "action": "Confirm",
+          "expected": "Booking updated; refund/credit reflected in receipt"
+        }
+      ],
+      "expected": "Lower-priced edit results in correct refund/credit as per prod policy.",
+      "automationNote": "Needs an upcoming paid booking to edit."
+    },
+    {
+      "id": "c37353",
+      "name": "Verify changing vehicle on an upcoming hourly booking",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37353",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open upcoming order and tap Edit Vehicle",
+          "expected": "Vehicle list shown"
+        },
+        {
+          "action": "Select different vehicle and save",
+          "expected": "Order shows new plate; pass updated"
+        }
+      ],
+      "expected": "Vehicle change is saved without price change.",
+      "automationNote": "Needs an upcoming paid booking."
+    },
+    {
+      "id": "c37356",
+      "name": "Verify extending an active hourly booking",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37356",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Have an active booking (current time within window)",
+          "expected": "Order shows 'Extend' button"
+        },
+        {
+          "action": "Tap Extend and choose +1 hr",
+          "expected": "Extension price shown"
+        },
+        {
+          "action": "Pay",
+          "expected": "Success; end time updated on order and pass"
+        }
+      ],
+      "expected": "Booking end time extended and extension charged; email/push sent.",
+      "automationNote": "Needs an active booking (now inside the window)."
+    },
+    {
+      "id": "c37359",
+      "name": "Verify extend with declined card",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37359",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Select declined card on Extend sheet",
+          "expected": "Tap Pay"
+        },
+        {
+          "action": "Observe",
+          "expected": "Error shown; end time unchanged"
+        }
+      ],
+      "expected": "Failed payment does not extend booking.",
+      "automationNote": "Needs an active booking and a decline test card."
+    },
+    {
+      "id": "c37360",
+      "name": "Verify cancelling an upcoming hourly booking per cancellation policy",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37360",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Open upcoming booking eligible for free cancellation",
+          "expected": "Tap Cancel"
+        },
+        {
+          "action": "Select reason and confirm",
+          "expected": "Booking moves to Cancelled; refund amount shown"
+        },
+        {
+          "action": "Check email",
+          "expected": "Cancellation email received"
+        }
+      ],
+      "expected": "Booking cancelled and refund processed per policy, matching prod.",
+      "automationNote": "Needs an upcoming booking with free cancellation; cancels it."
+    },
+    {
+      "id": "c37361",
+      "name": "Gap Check: Confirm whether edit price difference uses original booking rate or current live rate",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37361",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Book listing at $20 for 2 hrs",
+          "expected": "Booking created"
+        },
+        {
+          "action": "Change listing rate in admin to $15/hr and edit booking +1 hr",
+          "expected": "Note difference shown"
+        },
+        {
+          "action": "Compare against prod behaviour and confirm rule with product/dev",
+          "expected": "Rule documented"
+        }
+      ],
+      "expected": "Expected rule for edit pricing is documented and app matches prod.",
+      "automationNote": "Investigation with admin rate changes and prod comparison."
+    },
+    {
+      "id": "c37363",
+      "name": "Gap Check: Confirm service fee and tax rounding on new ms-orders vs legacy",
+      "type": "manual",
+      "section": "Hourly parking",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "tags": [
+        "manual"
+      ],
+      "testCaseId": "C37363",
+      "preconditions": "Logged-in user with saved vehicle and saved card; iOS & Android (Service Rewrite build)",
+      "manualSteps": [
+        {
+          "action": "Create bookings with odd totals (e.g. $7.35 for 37 mins) on rewrite and prod",
+          "expected": "Compare fee/tax cents"
+        },
+        {
+          "action": "Confirm rounding rule (half-up vs bankers) with dev",
+          "expected": "Rule documented"
+        }
+      ],
+      "expected": "Rounding logic is agreed and identical across rewrite and prod.",
+      "automationNote": "Investigation (rounding rule) better done as an API parity check."
+    }
+  ]
+}
