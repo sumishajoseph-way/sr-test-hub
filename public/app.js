@@ -390,59 +390,82 @@ function historyView() {
 }
 
 /* ---------------- CASES ---------------- */
+/** Status of one case on the Test cases tab: automated ones by their latest real run, manual ones by their note. */
+const CASE_STATUS = {
+  pass: { label: 'Automated · Passed', color: 'var(--pass)' },
+  fail: { label: 'Automated · Failed', color: 'var(--fail)' },
+  error: { label: 'Automated · Error', color: 'var(--fail)' },
+  parity: { label: 'Automated · Parity diff', color: 'var(--parity)' },
+  notrun: { label: 'Automated · Not run yet', color: 'var(--muted)' },
+  blocked: { label: 'Not automated · Blocked', color: 'var(--parity)' },
+  manual: { label: 'Not automated', color: 'var(--faint)' },
+};
+const CASE_FILTERS = [
+  ['all', 'All'], ['automated', 'Automated'], ['pass', 'Passed'], ['fail', 'Failed'], ['notrun', 'Not run yet'],
+  ['notautomated', 'Not automated'], ['blocked', 'Blocked'],
+];
+function caseStatus(c, latest) {
+  if (c.type === 'manual') return /^\s*blocked/i.test(c.automationNote || '') ? 'blocked' : 'manual';
+  const l = latest[c.id];
+  return l ? (CASE_STATUS[l.outcome] ? l.outcome : 'fail') : 'notrun';
+}
+const inFilter = (f, s) => f === 'all'
+  || (f === 'automated' && !['blocked', 'manual'].includes(s))
+  || (f === 'notautomated' && ['blocked', 'manual'].includes(s))
+  || (f === 'fail' && ['fail', 'error', 'parity'].includes(s))
+  || f === s;
+
 function casesView() {
   const cat = state.catalog;
   if (!cat) return '';
   const q = state.query.toLowerCase();
-  const own = cat.items.filter((c) => c.type !== 'e2e' && c.type !== 'manual');
-  const manual = cat.items.filter((c) => c.type === 'manual');
-  const manualBySection = new Map();
-  for (const c of manual.filter((x) => !q || `${x.id} ${x.name} ${x.section} ${x.testCaseId || ''} ${x.preconditions || ''}`.toLowerCase().includes(q))) {
-    const k = c.section || c.suite;
-    if (!manualBySection.has(k)) manualBySection.set(k, []);
-    manualBySection.get(k).push(c);
-  }
-  const automatedIn = (section) => own.filter((c) => c.suite === manual.find((m) => (m.section || m.suite) === section)?.suite).length;
-  const match = (c) => !q || `${c.id} ${c.name} ${c.suite} ${(c.tags || []).join(' ')} ${c.jira || ''} ${c.summary || ''}`.toLowerCase().includes(q);
-  const bySuite = new Map();
   const latest = state.latest || {};
-  const OUT_COLOR = { pass: 'var(--pass)', fail: 'var(--fail)', parity: 'var(--parity)', error: 'var(--fail)' };
-  const ranTag = (c) => { const l = latest[c.id]; return l ? `<span class="tag" style="color:${OUT_COLOR[l.outcome] || 'inherit'}" title="last run ${esc(l.runId)}">ran · ${esc(l.outcome)}</span>` : '<span class="tag" style="color:var(--faint)">not run</span>'; };
-  const ranSummary = (list) => { const r = list.filter((c) => latest[c.id]); if (!r.length) return ' <span class="n" style="color:var(--faint)">not run</span>'; const k = (o) => r.filter((c) => latest[c.id].outcome === o).length; const p = k('pass'), f = k('fail') + k('error'), y = k('parity'); return ` <span class="n" style="color:var(--pass)">ran ${r.length}/${list.length}</span>${p ? ` <span class="n" style="color:var(--pass)">${p} pass</span>` : ''}${f ? ` <span class="n" style="color:var(--fail)">${f} fail</span>` : ''}${y ? ` <span class="n" style="color:var(--parity)">${y} parity</span>` : ''}`; };
-  for (const c of own.filter(match)) { if (!bySuite.has(c.suite)) bySuite.set(c.suite, []); bySuite.get(c.suite).push(c); }
+  const filter = state.caseFilter || 'all';
+  const all = cat.items.filter((c) => c.type !== 'e2e').map((c) => ({ c, s: caseStatus(c, latest) }));
+  const count = (f) => all.filter((x) => inFilter(f, x.s)).length;
+  const match = ({ c }) => !q || `${c.id} ${c.name} ${c.suite} ${c.section || ''} ${c.testCaseId || ''} ${(c.tags || []).join(' ')} ${c.jira || ''} ${c.summary || ''} ${c.automationNote || ''} ${c.preconditions || ''}`.toLowerCase().includes(q);
+  const shown = all.filter(match).filter((x) => inFilter(filter, x.s));
+  const bySection = new Map();
+  for (const x of shown) {
+    const k = x.c.section || x.c.suite;
+    if (!bySection.has(k)) bySection.set(k, []);
+    bySection.get(k).push(x);
+  }
+  const n = (v, color, label) => (v ? ` <span class="n" style="color:${color}">${v} ${label}</span>` : '');
+  const sectionSummary = (list) => {
+    const k = (f) => list.filter((x) => inFilter(f, x.s)).length;
+    return `${n(k('automated'), 'var(--text)', 'automated')}${n(k('pass'), 'var(--pass)', 'passed')}${n(k('fail'), 'var(--fail)', 'failed')}${n(k('notrun'), 'var(--muted)', 'not run')}${n(k('notautomated'), 'var(--faint)', 'not automated')}`;
+  };
+  const pill = (s, c) => `<span class="tag" style="color:${CASE_STATUS[s].color};font-weight:600;border-color:currentColor"${latest[c.id] ? ` title="last run ${esc(latest[c.id].runId)}"` : ''}>${CASE_STATUS[s].label}</span>`;
+  const byId = (a, b) => String(a.c.testCaseId || a.c.id).localeCompare(String(b.c.testCaseId || b.c.id), undefined, { numeric: true });
+  const order = (x) => (['blocked', 'manual'].includes(x.s) ? 1 : 0);
 
-  return `<div style="display:flex;align-items:end;gap:16px;margin-bottom:16px;flex-wrap:wrap">
-      <div style="flex:1"><h1>Test cases</h1><p class="sub">${own.length} automated cases in <code>cases/*.json</code>${manual.length ? ` · <b>${manual.length}</b> manual cases not automated yet` : ''}.</p></div>
+  return `<div style="display:flex;align-items:end;gap:16px;margin-bottom:12px;flex-wrap:wrap">
+      <div style="flex:1"><h1>Test cases</h1><p class="sub">${all.length} cases · <b style="color:var(--text)">${count('automated')}</b> automated
+        (<span style="color:var(--pass)">${count('pass')} passed</span> · <span style="color:var(--fail)">${count('fail')} failed</span> · ${count('notrun')} not run yet, on their latest run)
+        · <b>${count('notautomated')}</b> not automated (${count('blocked')} blocked). Automated cases live in <code>cases/*.json</code>.</p></div>
       <input type="search" id="q" placeholder="Search cases…" value="${esc(state.query)}" style="max-width:280px">
       <button class="btn primary" id="new-case" type="button">＋ New case</button>
     </div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:14px">${CASE_FILTERS.map(([f, label]) => `<button class="btn sm${filter === f ? ' primary' : ''}" data-case-filter="${f}" type="button">${label} <span style="opacity:.7">${count(f)}</span></button>`).join('')}</div>
     ${(cat.suites || []).filter((s) => s.error).map((s) => `<p class="warn">${esc(s.file)}: ${esc(s.error)}</p>`).join('')}
     <div class="card" style="margin-bottom:20px">
-      ${[...bySuite].map(([suite, list]) => `<details class="manual-section" data-sec="a:${esc(suite)}"${openSections.has('a:' + suite) ? ' open' : ''}>
-        <summary class="group-title" style="cursor:pointer">${esc(suite)} <span class="n">${list.length}</span>${ranSummary(list)}</summary>
-        ${list.map((c) => `<div class="case-row">
+      ${[...bySection].sort((a, b) => a[0].localeCompare(b[0])).map(([section, list]) => `<details class="manual-section" data-sec="s:${esc(section)}"${openSections.has('s:' + section) || q ? ' open' : ''}>
+        <summary class="group-title" style="cursor:pointer">${esc(section)} <span class="n">${list.length}</span>${sectionSummary(list)}</summary>
+        ${list.sort((a, b) => order(a) - order(b) || byId(a, b)).map(({ c, s }) => `<div class="case-row">
           <div style="min-width:0"><b>${esc(c.name)}</b> <code>${esc(c.testCaseId || c.id)}</code>
-            <div class="meta">${ranTag(c)}<span class="tag ${TYPE[c.type][0]}">${TYPE[c.type][1]}</span>${c.pays ? '<span class="tag" style="color:var(--parity)">pays (test card)</span>' : ''}${(c.platforms || []).map((p) => `<span class="tag ${p}">${PLAT[p]}</span>`).join('')}
+            <div class="meta">${pill(s, c)}${c.type === 'manual' ? `<span class="tag">${(c.manualSteps || []).length} steps</span>` : `<span class="tag ${TYPE[c.type][0]}">${TYPE[c.type][1]}</span>`}${c.pays ? '<span class="tag" style="color:var(--parity)">pays (test card)</span>' : ''}${(c.platforms || []).map((p) => `<span class="tag ${p}">${PLAT[p]}</span>`).join('')}
               ${c.steps && c.type === 'api' ? `<span class="tag">${c.steps.length} steps</span>` : ''}
-              ${(c.legacy || c.steps?.some((s) => s.legacy)) ? '<span class="tag" style="color:var(--parity)">legacy parity</span>' : ''}
+              ${(c.legacy || c.steps?.some((st) => st.legacy)) ? '<span class="tag" style="color:var(--parity)">legacy parity</span>' : ''}
               ${c.auth && c.auth !== 'none' ? `<span class="tag">🔒 ${esc(c.auth)}</span>` : ''}
-              ${c.jira ? `<span class="tag jira">${esc(c.jira)}</span>` : ''}${(c.tags || []).map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div></div>
-          <div class="row" style="flex:none;gap:6px"><button class="btn sm" data-run-case="${esc(c.id)}" type="button">▶ Run</button><button class="btn sm" data-edit="${esc(c.id)}" type="button">Edit</button></div>
+              ${c.jira ? `<span class="tag jira">${esc(c.jira)}</span>` : ''}${(c.tags || []).filter((t) => t !== 'automated').map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>
+            ${c.type === 'manual' && c.automationNote ? `<div class="reason" style="color:var(--muted);font-size:12.5px">${esc(c.automationNote)}</div>` : ''}</div>
+          <div class="row" style="flex:none;gap:6px">${c.type === 'manual'
+            ? `<button class="btn sm" data-edit="${esc(c.id)}" type="button">View</button>`
+            : `<button class="btn sm" data-run-case="${esc(c.id)}" type="button">▶ Run</button><button class="btn sm" data-edit="${esc(c.id)}" type="button">Edit</button>`}</div>
         </div>`).join('')}
       </details>`).join('') || '<div class="empty"><b>No cases match</b></div>'}
-    </div>
-    ${manual.length ? `<h2 style="font-size:15px;margin:24px 0 10px">Not automated yet <span class="sub" style="font-weight:400">· imported manual cases, by section. They are not run; each is replaced by an automated case as it is built.</span></h2>
-    <div class="card" style="margin-bottom:20px">
-      ${[...manualBySection].sort((a, b) => b[1].length - a[1].length).map(([section, list]) => `<details class="manual-section" data-sec="m:${esc(section)}"${openSections.has('m:' + section) ? ' open' : ''}>
-        <summary class="group-title" style="cursor:pointer">${esc(section)} <span class="n">${list.length} to automate</span>${automatedIn(section) ? ` <span class="n" style="color:var(--pass)">${automatedIn(section)} automated</span>` : ''}</summary>
-        ${list.map((c) => `<div class="case-row">
-          <div style="min-width:0"><b>${esc(c.name)}</b> <code>${esc(c.testCaseId || c.id)}</code>
-            <div class="meta"><span class="tag manual">Not automated yet</span>${(c.platforms || []).map((p) => `<span class="tag ${p}">${PLAT[p]}</span>`).join('')}<span class="tag">${(c.manualSteps || []).length} steps</span>${c.jira ? `<span class="tag jira">${esc(c.jira)}</span>` : ''}</div>
-            ${c.automationNote ? `<div class="reason" style="color:var(--parity);font-size:12.5px">${esc(c.automationNote)}</div>` : c.preconditions ? `<div class="reason" style="color:var(--muted);font-size:12.5px">${esc(c.preconditions)}</div>` : ''}</div>
-          <div class="row" style="flex:none"><button class="btn sm" data-edit="${esc(c.id)}" type="button">View</button></div>
-        </div>`).join('')}
-      </details>`).join('') || '<div class="empty"><b>No manual cases match</b></div>'}
-    </div>` : ''}`;
+    </div>`;
 }
 
 const TEMPLATE = {
@@ -767,6 +790,7 @@ function bind() {
     const bad = state.run.items.filter((i) => ['fail', 'error', 'parity'].includes(i.outcome));
     startRun({ ids: [...new Set(bad.map((i) => i.caseId))], types: [...new Set(bad.map((i) => i.type))], platforms: [...new Set(bad.map((i) => i.platform))], e2ePlatforms: [...new Set(bad.filter((i) => i.type === 'e2e').map((i) => i.platform))], env: state.run.env, parity: state.run.parity, legacyEnv: state.run.legacyEnv || f.legacyEnv, suites: [], tags: [], label: `Re-run failed of ${state.run.label || state.run.id}` });
   });
+  document.querySelectorAll('[data-case-filter]').forEach((b) => b.addEventListener('click', () => { state.caseFilter = b.dataset.caseFilter; render(); }));
   document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { state.filter = state.filter === b.dataset.filter ? 'all' : b.dataset.filter; render(); }));
   on('#q', 'input', (e) => {
     state.query = e.target.value;

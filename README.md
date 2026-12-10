@@ -33,7 +33,9 @@ follows whichever run starts next. "Run browser + app cases" starts both.
 - **App cases** (`"type": "app"`, suite `android-app`) drive the real Way app on the phone: `launch`, `tap` (by text,
   `desc` or `id`), `type`, `back`, `enter`, `swipe`, `wait`, `expectScreen`, `expectCall`. The calls are read from
   the app's own OkHttp log, so they are exactly what the app sent and got (`expectCall` looks at the calls since the
-  last action). Any 5xx or failed call to Way fails the step. Each case restarts the app first. Environment →
+  last action). Any 5xx or failed call to Way fails the step. The app is opened once and reused: each case's
+  `launch` goes back to Home (Home tab, or back presses) instead of restarting it, and restarts only if Home can't be
+  reached. `"fresh": true` on a `launch` step, or `APP_RELAUNCH=1` in `.env`, restarts it every case. Environment →
   app build is `androidApp` in `config/environments.json` (newdev → `dev.way.com`). Only debug builds log calls.
   Privacy: only method, path (user ids masked), query keys, status and time are kept; never headers or bodies.
   Cases are browse-only; don't add taps that book, pay or edit the profile.
@@ -52,7 +54,8 @@ follows whichever run starts next. "Run browser + app cases" starts both.
 
 ### Environments and comparisons
 
-`newdev`, `newqa`, `newstg` (rewrite) and `staging`, `prod` (legacy) are listed in `config/environments.json`. Any of
+`newdev`, `newqa`, `qa2`, `newstg` (rewrite) and `staging`, `prod` (legacy) are listed in `config/environments.json`.
+qa2 (https://qa2.way.com) has no nginx Basic auth in front of it, so it needs no `SR_HTTP_USER_QA2` / `SR_HTTP_PASSWORD_QA2`. Any of
 them can be compared with any other: against legacy, the case's `legacy` request is used; between two rewrite
 environments (e.g. newdev vs newqa), the same call goes to both. A field that is `null` on one side and left out of the
 response on the other is shown as "null left out", not as missing.

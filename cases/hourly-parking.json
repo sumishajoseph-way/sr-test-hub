@@ -219,16 +219,17 @@
     {
       "id": "c37314",
       "name": "Verify modifying times from results refreshes prices",
-      "type": "manual",
-      "section": "Hourly parking",
+      "type": "app",
       "platforms": [
-        "android",
-        "ios"
+        "android"
       ],
       "tags": [
-        "manual"
+        "hourly",
+        "parking",
+        "automated"
       ],
       "testCaseId": "C37314",
+      "section": "Hourly parking",
       "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
       "manualSteps": [
         {
@@ -245,7 +246,181 @@
         }
       ],
       "expected": "Prices recalculate for the updated duration.",
-      "automationNote": "To do next: the results header opens the same time wheel used in C37333."
+      "automationNote": "Hourly results for Times Square: the header opens the time picker; check-out is moved 2 hours later and Search re-runs. Checks a new search call, the header showing the new window, and that the cards still show totals. Some garages charge the same for longer stays, so a higher price is not required.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "Remember the search window",
+          "action": "saveText",
+          "match": "^\\w{3} \\d\\d, \\d\\d:\\d\\d [AP]M - ",
+          "var": "window"
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Cards drawn",
+          "action": "expectScreen",
+          "text": "Book Now"
+        },
+        {
+          "name": "Let the cards settle",
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "name": "View total price on (if off)",
+          "action": "tap",
+          "text": "View total price",
+          "xAt": 966,
+          "unlessScreen": "Total",
+          "after": 2500
+        },
+        {
+          "name": "Remember the first card's total",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "before"
+        },
+        {
+          "name": "Open the date/time header",
+          "action": "tap",
+          "id": "parking_search_results_datetime_button",
+          "exact": false
+        },
+        {
+          "name": "Time picker open",
+          "action": "expectScreen",
+          "text": "Check-out"
+        },
+        {
+          "name": "Check-out tab",
+          "action": "tap",
+          "text": "Check-out",
+          "exact": true
+        },
+        {
+          "name": "Hour +1 (wheel one notch)",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Hour +1 again",
+          "action": "swipe",
+          "from": [
+            621,
+            1680
+          ],
+          "to": [
+            621,
+            1589
+          ]
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran again",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Header shows the new window",
+          "action": "expectScreen",
+          "text": "{{window}}",
+          "absent": true,
+          "timeoutMs": 8000
+        },
+        {
+          "name": "Cards drawn again",
+          "action": "expectScreen",
+          "text": "Book Now",
+          "scroll": 1
+        },
+        {
+          "name": "Cards show totals for the new window",
+          "action": "saveAmount",
+          "near": "Total",
+          "var": "after"
+        }
+      ]
     },
     {
       "id": "c37315",
@@ -862,16 +1037,17 @@
     {
       "id": "c37339",
       "name": "Verify guest is prompted to log in/sign up at checkout",
-      "type": "manual",
-      "section": "Hourly parking",
+      "type": "app",
       "platforms": [
-        "android",
-        "ios"
+        "android"
       ],
       "tags": [
-        "manual"
+        "hourly",
+        "guest",
+        "automated"
       ],
       "testCaseId": "C37339",
+      "section": "Hourly parking",
       "preconditions": "Guest user; iOS & Android app installed (Service Rewrite build)",
       "manualSteps": [
         {
@@ -884,7 +1060,239 @@
         }
       ],
       "expected": "Search context is preserved after login and checkout continues.",
-      "automationNote": "Needs the app signed out; would sign testuser77 out for the other cases."
+      "signsIn": true,
+      "automationNote": "Needs the app signed out (guest). Guest hourly checkout (Times Square) offers 'Continue as guest' (email, phone) or 'Already have an account? Log in'. The case logs in as SR_TEST_EMAIL with SR_TEST_PASSWORD from .env and checks checkout keeps the same lot, check-in and check-out. Leaves the app signed in as testuser77.",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Signed out (guest)",
+          "action": "tap",
+          "desc": "Account"
+        },
+        {
+          "name": "Account shows Login",
+          "action": "expectScreen",
+          "text": "Login to get exciting offers"
+        },
+        {
+          "name": "Home",
+          "action": "tap",
+          "desc": "Home"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Hourly tab",
+          "action": "tap",
+          "text": "Hourly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close filter tip",
+          "action": "tap",
+          "text": "Tap the button to manage your filters",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Remember the lot",
+          "action": "saveText",
+          "idMatch": "^parking_search_results_sheet_0_title_label$",
+          "var": "lot"
+        },
+        {
+          "name": "Open the lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_0_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Guest checkout shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "Remember check-in",
+          "action": "saveText",
+          "match": "^\\w{3} \\d\\d \\d{4}",
+          "index": 0,
+          "var": "checkin"
+        },
+        {
+          "name": "Remember check-out",
+          "action": "saveText",
+          "match": "^\\w{3} \\d\\d \\d{4}",
+          "index": 1,
+          "var": "checkout"
+        },
+        {
+          "name": "Guest: no saved card, 'Add Payment Method'",
+          "action": "expectScreen",
+          "text": "Add Payment Method",
+          "scroll": 2
+        },
+        {
+          "name": "Open contact information",
+          "action": "tap",
+          "text": "Add Contact Information"
+        },
+        {
+          "name": "Guest prompt: continue as guest or log in",
+          "action": "expectScreen",
+          "text": "Continue as guest"
+        },
+        {
+          "name": "Log in link shown",
+          "action": "expectScreen",
+          "text": "Already have an account? Log in"
+        },
+        {
+          "name": "Log in",
+          "action": "tap",
+          "text": "Already have an account? Log in"
+        },
+        {
+          "name": "Log in sheet",
+          "action": "expectScreen",
+          "text": "Log in or create an account"
+        },
+        {
+          "name": "Continue with email",
+          "action": "tap",
+          "idMatch": "get_started_continue_with_email_button$"
+        },
+        {
+          "name": "Email field",
+          "action": "tap",
+          "idMatch": "login_with_email_email_input$"
+        },
+        {
+          "name": "Email (SR_TEST_EMAIL)",
+          "action": "type",
+          "secret": "SR_TEST_EMAIL",
+          "clearAll": true
+        },
+        {
+          "name": "Password field",
+          "action": "tap",
+          "idMatch": "login_with_email_password_input$"
+        },
+        {
+          "name": "Password (SR_TEST_PASSWORD from .env)",
+          "action": "type",
+          "secret": "SR_TEST_PASSWORD"
+        },
+        {
+          "name": "Continue",
+          "action": "tap",
+          "idMatch": "login_with_email_continue_button$"
+        },
+        {
+          "name": "Login accepted",
+          "action": "expectCall",
+          "url": "^/ms-auth/",
+          "method": "POST",
+          "timeoutMs": 15000
+        },
+        {
+          "name": "Back on checkout",
+          "action": "expectScreen",
+          "text": "Order Summary",
+          "timeoutMs": 20000
+        },
+        {
+          "name": "Same lot",
+          "action": "expectScreen",
+          "text": "{{lot}}"
+        },
+        {
+          "name": "Same check-in",
+          "action": "expectScreen",
+          "text": "{{checkin}}"
+        },
+        {
+          "name": "Same check-out",
+          "action": "expectScreen",
+          "text": "{{checkout}}"
+        },
+        {
+          "name": "Signed in: saved card shown",
+          "action": "expectScreen",
+          "text": "XXX-",
+          "scroll": 2,
+          "timeoutMs": 10000
+        }
+      ]
     },
     {
       "id": "c37340",

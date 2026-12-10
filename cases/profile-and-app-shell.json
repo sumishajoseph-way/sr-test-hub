@@ -57,19 +57,14 @@
           "exact": true
         },
         {
-          "name": "Profile card",
+          "name": "Profile card (Edit Profile button; the avatar is a photo or an initial, so it is not checked)",
           "action": "expectScreen",
-          "desc": "Profile Image"
+          "desc": "Edit Profile"
         },
         {
           "name": "Email shown",
           "action": "expectScreen",
           "match": "^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$"
-        },
-        {
-          "name": "Edit Profile",
-          "action": "expectScreen",
-          "desc": "Edit Profile"
         }
       ]
     },

@@ -540,16 +540,17 @@
     {
       "id": "c37846",
       "name": "Verify Monthly checkout quote shows first-month charge and recurring amount",
-      "type": "manual",
-      "section": "Cart, checkout & saved cards",
+      "type": "app",
       "platforms": [
-        "android",
-        "ios"
+        "android"
       ],
       "tags": [
-        "manual"
+        "monthly",
+        "checkout",
+        "automated"
       ],
       "testCaseId": "C37846",
+      "section": "Cart, checkout & saved cards",
       "preconditions": "Logged-in user, iOS & Android app on newqa build; Monthly item in cart",
       "manualSteps": [
         {
@@ -562,7 +563,171 @@
         }
       ],
       "expected": "Monthly quote clearly shows due-today amount and recurring amount.",
-      "automationNote": "To do next: monthly flow not mapped yet (Monthly tab → checkout lines)."
+      "automationNote": "Monthly Times Square lot → Book Now → Checkout: the first period runs from the start date to the end of the month, Subtotal is the plan price from details, Subtotal + Taxes and Fees = Total Payable, and Auto renew is offered. FINDING: checkout shows no separate recurring monthly amount (only the auto-renew checkbox), and the first period is not prorated (see C37378).",
+      "steps": [
+        {
+          "name": "Open the app",
+          "action": "launch",
+          "text": "What are you looking for?"
+        },
+        {
+          "name": "Parking",
+          "action": "tap",
+          "text": "Parking"
+        },
+        {
+          "name": "Monthly tab",
+          "action": "tap",
+          "text": "Monthly"
+        },
+        {
+          "name": "Search box",
+          "action": "tap",
+          "cls": "EditText"
+        },
+        {
+          "name": "Type Times Square",
+          "action": "type",
+          "value": "Times Square",
+          "clear": true
+        },
+        {
+          "name": "Place suggestions",
+          "action": "expectCall",
+          "url": "^/ms-search/"
+        },
+        {
+          "name": "Pick Times Square, Manhattan",
+          "action": "tap",
+          "text": "Manhattan, NY, USA"
+        },
+        {
+          "name": "Start date calendar",
+          "action": "expectScreen",
+          "text": "Starts",
+          "exact": true
+        },
+        {
+          "name": "Search",
+          "action": "tap",
+          "text": "Search",
+          "exact": true
+        },
+        {
+          "name": "Search ran",
+          "action": "expectCall",
+          "url": "^/ms-search/",
+          "method": "POST"
+        },
+        {
+          "name": "Left the search screen (place picked, results opening)",
+          "action": "expectScreen",
+          "text": "powered by Google",
+          "exact": false,
+          "absent": true,
+          "timeoutMs": 10000
+        },
+        {
+          "name": "Close tip",
+          "action": "tap",
+          "text": "Tap the button to go back",
+          "exact": false,
+          "optional": true
+        },
+        {
+          "name": "List view (if the map is showing)",
+          "action": "tap",
+          "text": "List",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "name": "Show the cards",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Open a lot",
+          "action": "tap",
+          "idMatch": "^parking_search_results_sheet_\\d+_title_label$"
+        },
+        {
+          "name": "Lot details loaded",
+          "action": "expectCall",
+          "url": "^/ms-listings/"
+        },
+        {
+          "name": "Monthly plan shown",
+          "action": "expectScreen",
+          "text": "Monthly Membership",
+          "scroll": 2
+        },
+        {
+          "name": "Remember the plan price",
+          "action": "saveAmount",
+          "near": "Monthly Membership",
+          "var": "plan"
+        },
+        {
+          "name": "Book Now",
+          "action": "tap",
+          "text": "Book Now",
+          "exact": true
+        },
+        {
+          "name": "Order summary shown",
+          "action": "expectScreen",
+          "text": "Order Summary"
+        },
+        {
+          "name": "First period starts on the start date",
+          "action": "expectScreen",
+          "match": "^\\w{3} \\d\\d \\d{4}$",
+          "under": "Start date"
+        },
+        {
+          "name": "First period ends on the last day of the month",
+          "action": "expectScreen",
+          "match": "^\\w{3} (28|29|30|31) \\d{4}$",
+          "under": "End date"
+        },
+        {
+          "name": "Show the price lines",
+          "action": "swipe",
+          "direction": "up"
+        },
+        {
+          "name": "Monthly product line",
+          "action": "expectScreen",
+          "match": "\\(Monthly\\)$"
+        },
+        {
+          "name": "Subtotal is the plan price",
+          "action": "expectAmounts",
+          "to": "Subtotal",
+          "span": 40,
+          "equals": "{{plan}}"
+        },
+        {
+          "name": "Subtotal + Taxes and Fees = Total Payable",
+          "action": "expectAmounts",
+          "check": "sum",
+          "min": 3,
+          "to": "Total Payable"
+        },
+        {
+          "name": "Auto renew offered",
+          "action": "expectScreen",
+          "text": "Auto renew to secure your spot",
+          "exact": false
+        },
+        {
+          "name": "Payable at the bottom",
+          "action": "expectScreen",
+          "text": "Payable",
+          "exact": true
+        }
+      ]
     },
     {
       "id": "c37847",

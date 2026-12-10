@@ -390,6 +390,18 @@
       "result": "Note",
       "when": "2026-12-08 phone check after run 20261208-142055-cwh2 · newdev (dev DB read-only, Loki)",
       "finding": "Another client used testuser77 during the run: order ORD42352591 ($154.50, hourly lot vls 6438926, Dec 17 2–4 PM, Stripe charge) was checked out at 14:21:28 UTC, Loki trace e7d1d2c4b3b5be64e650aad1c016cd4d. The hub made no such call. The phone row was touched at 14:21:25 in the same window. Shared use of testuser77 can change the phone, wallet and Way+ state under the cases."
+    },
+    {
+      "testCaseId": "web-parking-checkout (qa2)",
+      "result": "Blocked (environment)",
+      "when": "2026-12-09 smoke run 20261209-061513-hmjr · qa2",
+      "finding": "First smoke run on qa2 stopped at step 3: the lot page shows \"Whoops!! A data error occurred\". GET /ms-listings/api/v1/listings/VendorLocation/{id}/details returns 500 WAY-CM-9002 for every lot tried (6438925, 1863558, 1740034, 108359, 1812201), and /ms-listings/api/v1/public/seo/listing also 500 (traces 4f7c99f9-a50b-49be-9b90-2f65a087f225, cd1bfacd-217e-492c-b726-0ce325fc673a, f5ea64622ea4d0b4ceb9611ab4368c03). /ms-consumer/v1/config/public/app is also 500. ms-listings on qa2 cannot read its data (database or schema not set up). No order placed, nothing paid. The Android case was skipped: no app build is set for qa2. Loki and the DB tool have no qa2, so logs were not checked."
+    },
+    {
+      "testCaseId": "C38180",
+      "result": "Fail (test)",
+      "when": "2026-12-09 run 20261209-061538-ii9n · newdev · Galaxy A33",
+      "finding": "Failed at \"Profile card\": the step required an element labelled \"Profile Image\". That label is on the avatar only when the account has a profile photo; the account signed in on the phone (not testuser77) has none, so the avatar shows an initial with no label. Checked on the live Account screen: the card has the name, email and Edit Profile button. Case changed: the profile-card step now checks the Edit Profile button and the email, not the photo. Not re-run. Note: the phone is signed in to a different account than testuser77, so runs now use that account."
     }
   ]
 }

@@ -274,8 +274,15 @@ async function act(serial, pkg, s, calls, since, vars = {}) {
   const sh = (...a) => { markDirty(); return adbRun(serial, ['shell', ...a]); };
   switch (s.action) {
     case 'launch': {
-      if (s.fresh !== false) await sh('am', 'force-stop', pkg);
-      await sh('monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
+      // The app is opened once and reused: if it is already open, go back to its Home screen (s.text) instead of
+      // closing and restarting it. A restart happens only when Home can't be reached, when the case asks for it
+      // ("fresh": true), or when APP_RELAUNCH=1 is set.
+      const restart = s.fresh === true || process.env.APP_RELAUNCH === '1' || !s.text;
+      const reused = !restart && await backToHome(serial, pkg, s.text, sh);
+      if (!reused) {
+        await sh('am', 'force-stop', pkg);
+        await sh('monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
+      }
       if (s.text) return act(serial, pkg, { ...s, action: 'expectScreen' }, calls, since);
       return sleep(s.ms || 1500);
     }
@@ -311,6 +318,8 @@ async function act(serial, pkg, s, calls, since, vars = {}) {
         const x = find(await screenNodes(serial), { desc: 'clear', exact: true });
         if (x) { await sh('input', 'tap', String(x.cx), String(x.cy)); await sleep(500); }
       }
+      // clearAll: true → empty a field that has no clear button (e.g. a prefilled email): cursor to the end, then deletes
+      if (s.clearAll) { await sh('input', 'keyevent', 'KEYCODE_MOVE_END', ...Array(60).fill('KEYCODE_DEL')); await sleep(400); }
       return sh('input', 'text', stepValue(s).replace(/ /g, '%s').replace(/([()<>|;&*\\~"'$`])/g, '\\$1'));
     }
     case 'back': return sh('input', 'keyevent', 'KEYCODE_BACK').then(() => sleep(400));
@@ -434,6 +443,30 @@ async function act(serial, pkg, s, calls, since, vars = {}) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Bring the running app back to its Home screen (the screen that shows `homeText`) without restarting it:
+ * open it if it is not in front (a normal start, not a restart), tap the Home tab when there is one, else press back
+ * (closes sheets, dialogs and pages). Never presses back on Home itself, which would leave the app.
+ * Returns false when Home was not reached, so the caller restarts the app.
+ */
+async function backToHome(serial, pkg, homeText, sh) {
+  for (let i = 0; i < 10; i++) {
+    const nodes = await screenNodes(serial);
+    if (!nodes.some((n) => n.pkg === pkg)) {
+      if (i > 0 && i % 3 === 0) return false; // it keeps leaving the app: restart instead
+      await sh('monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
+      await sleep(2000);
+      continue;
+    }
+    if (find(nodes, { text: homeText, exact: false })) return true;
+    const homeTab = nodes.find((n) => n.pkg === pkg && n.desc === 'Home' && n.cy > 1800);
+    if (homeTab) { await sh('input', 'tap', String(homeTab.cx), String(homeTab.cy)); await sleep(1200); continue; }
+    await sh('input', 'keyevent', 'KEYCODE_BACK');
+    await sleep(800);
+  }
+  return false;
+}
 
 /** What the phone is showing, for failure messages: the first few texts from the top of the screen (title, search box, tabs). */
 async function screenShows(serial) {

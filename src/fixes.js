@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { ROOT } from './config.js';
 import { knownSecrets } from './redact.js';
 
@@ -45,16 +45,37 @@ const getFix = (id) => (NAME.test(id) ? listFixes().find((f) => f.id === id) : n
 /** Where the fix goes: this hub's folder (apply here) and/or a git clone for the PR. */
 function repoDir(fix) {
   if (!NAME.test(fix.repo || '')) return null;
-  if (fix.repo === 'sr-test-hub') return process.env.SR_HUB_REPO_DIR || null; // a git clone of the hub on GitHub
+  // A git clone of the hub on GitHub: SR_HUB_REPO_DIR, or this folder when it is itself a git checkout.
+  if (fix.repo === 'sr-test-hub') return process.env.SR_HUB_REPO_DIR || (fs.existsSync(path.join(ROOT, '.git')) ? ROOT : null);
   return path.join(process.env.SR_REPOS_DIR || path.dirname(ROOT), fix.repo);
+}
+const patchFiles = (patch) => [...new Set([...patch.matchAll(/^\+\+\+ (\S+)/gm)].map((m) => m[1].replace(/^(?:[ab]\/)+/, '')).filter((f) => f !== '/dev/null'))];
+/** For a hub fix already applied here: are its files the same as on GitHub (origin/<base>)? null when git can't tell. */
+function onGitHub(dir, fix) {
+  const files = patchFiles(fix.patch);
+  if (!files.length || files.some((f) => !fs.existsSync(path.join(dir, f))) || !/^[\w./-]{1,100}$/.test(String(fix.base || 'main'))) return null;
+  try {
+    execFileSync('git', ['diff', '--quiet', `origin/${fix.base || 'main'}`, '--', ...files], { cwd: dir, windowsHide: true, stdio: 'ignore', timeout: 15_000 });
+    return true;
+  } catch (e) { return e.status === 1 ? false : null; }
 }
 function describeTarget(fix) {
   const dir = repoDir(fix);
   const ok = !!dir && fs.existsSync(path.join(dir, '.git'));
+  const hub = fix.repo === 'sr-test-hub';
+  if (hub && ok && fix.status === 'applied') {
+    // Applied in this folder: it reaches GitHub with the hub's own commits, so there is no separate PR to open.
+    const synced = dir === ROOT ? onGitHub(dir, fix) : null;
+    return {
+      repoDir: dir, canPr: false, canApplyHere: true,
+      why: synced === true ? 'Already applied and on GitHub: no PR needed.'
+        : 'Applied in this hub: commit and push the hub to put it on GitHub (no separate PR needed).',
+    };
+  }
   return {
     repoDir: dir, canPr: ok,
-    why: ok ? null : fix.repo === 'sr-test-hub' ? 'The hub is not on GitHub yet: set SR_HUB_REPO_DIR in .env to a git clone of its repo.' : `No git clone at ${dir}.`,
-    canApplyHere: fix.repo === 'sr-test-hub',
+    why: ok ? null : hub ? 'This hub folder is not a git clone of its GitHub repo: set SR_HUB_REPO_DIR in .env to one.' : `No git clone at ${dir}.`,
+    canApplyHere: hub,
   };
 }
 
